@@ -8,7 +8,7 @@ Raycast Store screenshots live in `extension/metadata/` as 2000 × 1250 PNGs, sh
 
 - Use Raycast's **Capture Window** command (set its hotkey in Raycast Settings → Advanced) with **Save to Metadata**, on a Retina display, running the extension with `npm run dev` (Capture Window hides development-only elements).
 - Use the same desktop wallpaper, or Capture Window's Custom Wallpaper, for both shots.
-- `npm run lint` rejects any size other than 2000 × 1250.
+- The Store requires 2000 × 1250 PNGs; Capture Window produces that size on a Retina display. Check the files' size before submitting, since the docs don't say `npm run lint` checks it.
 
 ([Raycast's guidelines](https://developers.raycast.com/basics/prepare-an-extension-for-store#screenshots))
 
