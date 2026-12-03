@@ -1,0 +1,95 @@
+# Plan: Manage Things Tags (Raycast extension)
+
+One Raycast command, **Manage Things Tags**, for listing, creating, renaming, reparenting, deleting and merging Things 3 tags, and finding unused ones.
+
+Personal use first. Build to Raycast Store conventions (`ray lint`, metadata, MIT) so publishing later is icon + screenshots + PR.
+
+## Decisions
+
+### Data access
+- AppleScript only (JXA through `runAppleScript` from `@raycast/utils`, `language: "JavaScript"`). No direct SQLite reads.
+- All tags and counts come from one script call that returns JSON.
+- `tell application "Things3"` launches Things if it isn't running. Acceptable.
+
+### Facts verified against Things 3 (sdef + probes, 2026-12-03)
+- `tag` has `id`, `name`, `parent tag` (rw), `keyboard shortcut`, child `tags`, and read-only `to dos`.
+- `tag.toDos` **includes items tagged with descendant tags** and **excludes Logbook items**. So it can't be used for counts.
+- Top-level `toDos` excludes Logbook too. Logbook and Trash are separate lists (`lists.byName("Logbook" | "Trash")`).
+- Areas have `tag names` but aren't reachable from a tag; scan `areas` separately.
+- Item tags are read and written as `tag names`, a string joined with `", "`.
+- Reading 15 tags + counts takes ~0.5s.
+
+### Counts ("used")
+- A tag's count = items whose `tag names` contains that tag directly (descendants don't count). Scan open to-dos, projects, Logbook, Trash and areas, deduplicated by id.
+- **Unused** = count 0 everywhere, Logbook and Trash included. Deleting an unused tag loses nothing.
+- Each row shows the total count as an accessory. No open/done split.
+
+### List UI
+- One flat, searchable `List`.
+- Row: title = tag name; `subtitle` = parent chain (`Desk > Work`), empty for top-level tags; accessory = count.
+- `keywords` include the ancestor names, so searching "Work" finds its children.
+- Search-bar dropdown filter: **All / Used / Unused** (default All).
+- **Sort by…** submenu (`⌥⌘S`; `⌘⇧S` is Raycast's common Duplicate shortcut): **Path** (default, alphabetical by full chain, so families cluster), **Things order**, **Usage** (count, descending). Remembered with `useCachedState`.
+- ↵ opens the tag in Things (`things:///show?id=<tagId>`; fall back to `show?query=<name>` if Things doesn't accept tag ids). No in-extension browse view. Known caveat with `query`: a project or area with the same name may open instead.
+- Loading: `useCachedPromise`. The list shows from cache instantly, refreshes in the background, and revalidates after every change.
+
+### Edit Tag form (create, rename, reparent)
+- One form: **Name** + **Parent** dropdown (`None` + every tag except itself and its descendants).
+- `⌘N` opens it empty (Create); `⌘E` opens it filled in (Edit).
+- Validation: name not empty; no other tag with the same name (case-insensitive); parent can't make a cycle (already prevented by the dropdown).
+- Renaming a tag in Things updates the items that use it. Verify during M3.
+
+### Delete
+- `confirmAlert` (destructive) with the count: "Delete 'Work'? It will be removed from 14 items."
+- If the tag has children, first move them to the deleted tag's parent (or top level), and say so in the alert ("2 child tags move up to Desk").
+
+### Merge
+- Action **Merge into…** pushes a searchable list of target tags (excluding the source and its descendants).
+- Confirmation: "Retag 14 items, move 2 child tags under Work, delete Clients?"
+- Steps: add the target to every item that has the source (to-dos, projects, Logbook, Trash, areas) and remove the source from them; reparent the source's children under the target; delete the source.
+- No duplicate auto-detection. Search shows near-duplicates side by side.
+
+### Errors
+- Things missing or Automation permission denied: `showFailureToast` with an action to open Privacy & Security → Automation. No retries or fallbacks.
+
+### Out of scope (v1)
+- Bulk tagging of to-dos.
+- Duplicate auto-detection / fuzzy matching.
+- Tag keyboard shortcuts.
+- A browse view of a tag's items inside Raycast.
+- Store submission (icon, screenshots, PR) until decided.
+
+## Layout
+
+Mirrors `raycast-2do`:
+- `extension/`: the Raycast extension (`src/manage-things-tags.tsx`, `src/things.ts` for JXA calls, `src/tags.ts` for pure logic).
+- `tests/`: Vitest for the pure logic in `src/tags.ts` (paths, descendants, filters, sorts, tag-name string edits). No AppleScript tests.
+- Root `package.json` with pass-through scripts (`dev`, `build`, `lint`, `test`).
+
+## Milestones
+
+Each milestone marked ✋ changes the UI. Stop after it, ask for a look in `npm run dev`, and adjust before moving on.
+
+### M1: Scaffold + data layer (no UI)
+- [ ] Extension scaffold (package.json, tsconfig, eslint, prettier, icon), root scripts, tests package.
+- [ ] `things.ts`: `fetchTags()` → `{ id, name, parentId, count }[]` in Things order, from one JXA call.
+- [ ] `tags.ts`: build parent chains, descendants, filter (All/Used/Unused), sort (Path/Things order/Usage), usage counting.
+- [ ] Tests for `tags.ts`.
+
+### M2: Tag list ✋ (first checkpoint)
+- [ ] List with subtitle chain, keywords, count accessory.
+- [ ] All/Used/Unused dropdown; Sort by… submenu, remembered.
+- [ ] ↵ opens the tag in Things (verify `show?id=` works for tags).
+- [ ] Failure toast with the Automation settings action.
+
+### M3: Edit Tag form ✋
+- [ ] Create (`⌘N`) and Edit (`⌘E`) with name + parent, validation, revalidate after save.
+
+### M4: Delete ✋
+- [ ] Confirm with count; children move up; revalidate.
+
+### M5: Merge ✋
+- [ ] Merge into… target picker, confirmation, retag + reparent + delete; tests for the retag string logic.
+
+### M6: Store readiness (when decided)
+- [ ] Icon, screenshots in `metadata/`, README, CHANGELOG, `ray lint` clean, PR to `raycast/extensions`.
