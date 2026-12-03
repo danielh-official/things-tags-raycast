@@ -71,16 +71,16 @@ Mirrors `raycast-2do`:
 Each milestone marked ✋ changes the UI. Stop after it, ask for a look in `npm run dev`, and adjust before moving on.
 
 ### M1: Scaffold + data layer (no UI)
-- [ ] Extension scaffold (package.json, tsconfig, eslint, prettier, icon), root scripts, tests package.
-- [ ] `things.ts`: `fetchTags()` → `{ id, name, parentId, count }[]` in Things order, from one JXA call.
-- [ ] `tags.ts`: build parent chains, descendants, filter (All/Used/Unused), sort (Path/Things order/Usage), usage counting.
-- [ ] Tests for `tags.ts`.
+- [x] Extension scaffold (package.json, tsconfig, eslint, prettier, icon), root scripts, tests package.
+- [x] `things.ts`: `fetchTags()` → `{ id, name, parentId, count }[]` in Things order, from one JXA call.
+- [x] `tags.ts`: build parent chains, descendants, filter (All/Used/Unused), sort (Path/Things order/Usage), usage counting. (Adding/removing a tag in a `tag names` string moves to M5.)
+- [x] Tests for `tags.ts`.
 
 ### M2: Tag list ✋ (first checkpoint)
-- [ ] List with subtitle chain, keywords, count accessory.
-- [ ] All/Used/Unused dropdown; Sort by… submenu, remembered.
-- [ ] ↵ opens the tag in Things (verify `show?id=` works for tags).
-- [ ] Failure toast with the Automation settings action.
+- [x] List with subtitle chain, keywords, count accessory.
+- [x] All/Used/Unused dropdown; Sort by… submenu, remembered.
+- [ ] ↵ opens the tag in Things (verify `show?id=` works for tags). **Awaiting your check.**
+- [x] Failure toast with the Automation settings action.
 
 ### M3: Edit Tag form ✋
 - [ ] Create (`⌘N`) and Edit (`⌘E`) with name + parent, validation, revalidate after save.

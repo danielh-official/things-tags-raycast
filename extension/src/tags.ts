@@ -1,0 +1,74 @@
+export type Tag = { id: string; name: string; parentId: string | null; count: number; order: number };
+export type TagRow = Tag & { ancestors: string[] };
+export type Filter = "all" | "used" | "unused";
+export type Sort = "path" | "things" | "usage";
+
+export const splitTagNames = (tagNames: string) =>
+  tagNames
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+// Counts direct uses per tag name. An item seen in several collections (e.g. a to-do in a list and the Logbook) counts once.
+export function countUsage(collections: { ids: string[]; tagNames: string[] }[]): Map<string, number> {
+  const byItem = new Map<string, string>();
+  for (const c of collections) c.ids.forEach((id, i) => byItem.set(id, c.tagNames[i] ?? ""));
+  const counts = new Map<string, number>();
+  for (const tagNames of byItem.values())
+    for (const name of new Set(splitTagNames(tagNames))) counts.set(name, (counts.get(name) ?? 0) + 1);
+  return counts;
+}
+
+export function withAncestors(tags: Tag[]): TagRow[] {
+  const byId = new Map(tags.map((t) => [t.id, t]));
+  return tags.map((t) => {
+    const ancestors: string[] = [];
+    const seen = new Set([t.id]); // ponytail: guards against a cycle in bad data instead of looping forever
+    for (let p = t.parentId ? byId.get(t.parentId) : undefined; p && !seen.has(p.id);) {
+      seen.add(p.id);
+      ancestors.unshift(p.name);
+      p = p.parentId ? byId.get(p.parentId) : undefined;
+    }
+    return { ...t, ancestors };
+  });
+}
+
+export function descendantIds(tags: Tag[], id: string): Set<string> {
+  const out = new Set<string>();
+  const stack = [id];
+  while (stack.length) {
+    const cur = stack.pop()!;
+    for (const t of tags) {
+      if (t.parentId !== cur || t.id === id || out.has(t.id)) continue;
+      out.add(t.id);
+      stack.push(t.id);
+    }
+  }
+  return out;
+}
+
+export const pathOf = (row: TagRow) => [...row.ancestors, row.name];
+
+export function filterRows(rows: TagRow[], filter: Filter): TagRow[] {
+  if (filter === "used") return rows.filter((r) => r.count > 0);
+  if (filter === "unused") return rows.filter((r) => r.count === 0);
+  return rows;
+}
+
+const collator = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
+
+function comparePaths(a: string[], b: string[]): number {
+  for (let i = 0; i < Math.min(a.length, b.length); i++) {
+    const c = collator.compare(a[i], b[i]);
+    if (c) return c;
+  }
+  return a.length - b.length; // parent before its children
+}
+
+export function sortRows(rows: TagRow[], sort: Sort): TagRow[] {
+  const byPath = (a: TagRow, b: TagRow) => comparePaths(pathOf(a), pathOf(b));
+  const sorted = [...rows];
+  if (sort === "things") return sorted.sort((a, b) => a.order - b.order);
+  if (sort === "usage") return sorted.sort((a, b) => b.count - a.count || byPath(a, b));
+  return sorted.sort(byPath);
+}
