@@ -5,6 +5,7 @@ import { TagForm } from "./tag-form";
 import { deleteTagTree, fetchTags } from "./things";
 import {
   countItemsWithAny,
+  countViaDescendants,
   descendantIds,
   filterRows,
   pathOf,
@@ -45,6 +46,7 @@ function TagList({ scopeId }: { scopeId?: string }) {
   const tags = data?.tags ?? [];
   const items = data?.items ?? [];
   const all = withAncestors(tags);
+  const via = countViaDescendants(tags, items);
   const scope = scopeId ? all.find((t) => t.id === scopeId) : undefined;
   const inScope = scopeId ? descendantIds(tags, scopeId) : undefined;
   const rows = sortRows(
@@ -112,13 +114,26 @@ function TagList({ scopeId }: { scopeId?: string }) {
           keywords={row.ancestors}
           accessories={[
             ...(row.childCount
-              ? [{ icon: Icon.Tag, text: plural(row.childCount, "child tag"), tooltip: "Child tags" }]
-              : []),
-            {
-              icon: Icon.CheckCircle,
-              text: plural(row.count, "item"),
-              tooltip: `Used by ${plural(row.count, "item")}`,
-            },
+              ? [
+                  { icon: Icon.Tag, text: plural(row.childCount, "child tag"), tooltip: "Child tags" },
+                  {
+                    icon: Icon.CheckCircle,
+                    text: plural(row.count, "direct item"),
+                    tooltip: `Tagged "${row.name}" itself`,
+                  },
+                  {
+                    icon: Icon.CheckCircle,
+                    text: `${plural(via.get(row.id) ?? 0, "item")} via child tags`,
+                    tooltip: "Tagged with any child tag, at any depth; each item counted once",
+                  },
+                ]
+              : [
+                  {
+                    icon: Icon.CheckCircle,
+                    text: plural(row.count, "item"),
+                    tooltip: `Used by ${plural(row.count, "item")}`,
+                  },
+                ]),
           ]}
           actions={
             <ActionPanel>

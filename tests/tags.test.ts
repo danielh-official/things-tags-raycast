@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countItemsWithAny, countUsage, descendantIds, itemTagLists, filterRows, sortRows, withAncestors, type Tag } from "../extension/src/tags";
+import { countItemsWithAny, countUsage, countViaDescendants, descendantIds, itemTagLists, filterRows, sortRows, withAncestors, type Tag } from "../extension/src/tags";
 
 const tag = (id: string, name: string, parentId: string | null, count = 0, order = 0): Tag => ({
   id,
@@ -35,6 +35,14 @@ describe("item counts", () => {
     expect(countItemsWithAny(items, new Set(["Work", "Urgent"]))).toBe(3);
     expect(countItemsWithAny(items, new Set(["Urgent", "Errands"]))).toBe(2);
     expect(countItemsWithAny(items, new Set(["Nope"]))).toBe(0);
+  });
+});
+
+describe("countViaDescendants", () => {
+  it("counts items carrying any descendant tag once, only for tags with children", () => {
+    const items = [["Urgent"], ["Urgent", "Alpha"], ["Work", "Alpha"], ["Errands"], ["Work"]];
+    const via = countViaDescendants(tags, items);
+    expect(Object.fromEntries(via)).toEqual({ w: 3, u: 2, d: 1 });
   });
 });
 

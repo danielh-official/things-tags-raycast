@@ -30,6 +30,18 @@ export function countUsage(items: string[][]): Map<string, number> {
 export const countItemsWithAny = (items: string[][], names: Set<string>) =>
   items.filter((tags) => tags.some((n) => names.has(n))).length;
 
+// Per tag with children: items carrying any descendant tag, each once. An item can also carry the tag
+// itself, so it may count both here and in the direct count.
+export function countViaDescendants(tags: Tag[], items: string[][]): Map<string, number> {
+  const counts = new Map<string, number>();
+  const names = new Map(tags.map((t) => [t.id, t.name]));
+  for (const t of tags) {
+    const below = descendantIds(tags, t.id);
+    if (below.size) counts.set(t.id, countItemsWithAny(items, new Set([...below].map((id) => names.get(id)!))));
+  }
+  return counts;
+}
+
 export function withAncestors(tags: Tag[]): TagRow[] {
   const byId = new Map(tags.map((t) => [t.id, t]));
   const childCounts = new Map<string, number>();
