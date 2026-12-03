@@ -97,4 +97,6 @@ Each milestone marked ✋ changes the UI. Stop after it, ask for a look in `npm 
 - [x] Merge Into… (`⇧⌘M`) target picker and confirmation (core logic landed in M3).
 
 ### M6: Store readiness (when decided)
-- [ ] Icon, screenshots in `metadata/`, README, CHANGELOG, `ray lint` clean, PR to `raycast/extensions`.
+- [x] CHANGELOG (`extension/CHANGELOG.md`, Initial Version).
+- [ ] Two screenshots in `extension/metadata/`, per `SCREENSHOTS.md`: View Tags (Root Level) and Create Tag. Real data; root tags only.
+- [ ] Icon, README, `ray lint` clean, PR to `raycast/extensions`.
