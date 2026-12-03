@@ -18,6 +18,8 @@ Personal use first. Build to Raycast Store conventions (`ray lint`, metadata, MI
 - Areas have `tag names` but aren't reachable from a tag; scan `areas` separately.
 - Item tags are read and written as `tag names`, a string joined with `", "`.
 - Reading 15 tags + counts takes ~0.5s.
+- `parent tag` can be set to another tag but **never cleared**: `null`, `missing value`, `""` and `move … to end of tags` are all refused. Moving a tag to top level therefore **rebuilds** it: new top-level tag under a temporary name → merge the old tag into it (retag items, move children, delete old) → rename it back and copy the keyboard shortcut. The tag's Things ID and position in Things order change; items and children are kept. Verified end to end with temp tags and a temp to-do.
+- Renaming a tag (`name`) updates every item's `tag names`; items reference the tag, not the string.
 
 ### Counts ("used")
 - A tag's count = items whose `tag names` contains that tag directly (descendants don't count). Scan open to-dos, projects, Logbook, Trash and areas, deduplicated by id.
@@ -37,7 +39,7 @@ Personal use first. Build to Raycast Store conventions (`ray lint`, metadata, MI
 - One form: **Name** + **Parent** dropdown (`None` + every tag except itself and its descendants).
 - `⌘N` opens it empty (Create); `⌘E` opens it filled in (Edit).
 - Validation: name not empty; no other tag with the same name (case-insensitive); parent can't make a cycle (already prevented by the dropdown).
-- Renaming a tag in Things updates the items that use it. Verify during M3.
+- Parent → None on a tag that has a parent uses the rebuild above.
 
 ### Delete
 - `confirmAlert` (destructive) with the count: "Delete 'Work'? It will be removed from 14 items."
@@ -79,17 +81,18 @@ Each milestone marked ✋ changes the UI. Stop after it, ask for a look in `npm 
 ### M2: Tag list ✋ (first checkpoint)
 - [x] List with subtitle chain, keywords, count accessory.
 - [x] All/Used/Unused dropdown; Sort by… submenu, remembered.
-- [ ] ↵ opens the tag in Things (verify `show?id=` works for tags). **Awaiting your check.**
+- [x] ↵ opens the tag in Things (`show?id=` works for tags; verified).
 - [x] Failure toast with the Automation settings action.
 
 ### M3: Edit Tag form ✋
-- [ ] Create (`⌘N`) and Edit (`⌘E`) with name + parent, validation, revalidate after save.
+- [x] Create (`⌘N`) and Edit (`⌘E`) with name + parent, validation (also rejects commas, since items store tags as a comma-joined string), revalidate after save.
+- [x] Merge core (`retag`, `mergeInto`) pulled forward from M5: move-to-top needs it.
 
 ### M4: Delete ✋
 - [ ] Confirm with count; children move up; revalidate.
 
 ### M5: Merge ✋
-- [ ] Merge into… target picker, confirmation, retag + reparent + delete; tests for the retag string logic.
+- [ ] Merge into… target picker and confirmation (core logic landed in M3).
 
 ### M6: Store readiness (when decided)
 - [ ] Icon, screenshots in `metadata/`, README, CHANGELOG, `ray lint` clean, PR to `raycast/extensions`.

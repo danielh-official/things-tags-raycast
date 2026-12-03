@@ -1,5 +1,6 @@
 import { Action, ActionPanel, Icon, Keyboard, List, open } from "@raycast/api";
 import { showFailureToast, useCachedPromise, useCachedState } from "@raycast/utils";
+import { TagForm } from "./tag-form";
 import { fetchTags } from "./things";
 import { filterRows, sortRows, withAncestors, type Filter, type Sort } from "./tags";
 
@@ -23,7 +24,16 @@ export default function Command() {
     },
   });
 
-  const rows = sortRows(filterRows(withAncestors(data ?? []), filter), sort);
+  const tags = data ?? [];
+  const rows = sortRows(filterRows(withAncestors(tags), filter), sort);
+  const createAction = (
+    <Action.Push
+      title="Create Tag"
+      icon={Icon.Plus}
+      shortcut={Keyboard.Shortcut.Common.New}
+      target={<TagForm tags={tags} onSaved={revalidate} />}
+    />
+  );
 
   return (
     <List
@@ -37,6 +47,7 @@ export default function Command() {
         </List.Dropdown>
       }
     >
+      <List.EmptyView title="No tags" actions={<ActionPanel>{createAction}</ActionPanel>} />
       {rows.map((row) => (
         <List.Item
           key={row.id}
@@ -48,6 +59,13 @@ export default function Command() {
           actions={
             <ActionPanel>
               <Action.Open title="Open in Things" target={`things:///show?id=${row.id}`} icon={Icon.AppWindow} />
+              <Action.Push
+                title="Edit Tag"
+                icon={Icon.Pencil}
+                shortcut={Keyboard.Shortcut.Common.Edit}
+                target={<TagForm tags={tags} tag={row} onSaved={revalidate} />}
+              />
+              {createAction}
               <ActionPanel.Submenu
                 title="Sort by…"
                 icon={Icon.ArrowUp}
