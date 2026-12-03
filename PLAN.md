@@ -33,6 +33,7 @@ Personal use first. Build to Raycast Store conventions (`ray lint`, metadata, MI
 - Search-bar dropdown filter: **All / Used / Unused** (default All).
 - **Sort by…** submenu (`⌥⌘S`; `⌘⇧S` is Raycast's common Duplicate shortcut): **Path** (default, alphabetical by full chain, so families cluster), **Things order**, **Usage** (count, descending). Remembered with `useCachedState`.
 - ↵ edits the tag (Edit Tag form); ⌘↵ opens it in Things (`things:///show?id=<tagId>`; fall back to `show?query=<name>` if Things doesn't accept tag ids). No in-extension browse view. Known caveat with `query`: a project or area with the same name may open instead.
+- Child tags: a second accessory shows the direct child count (`3 tags`) on tags that have children. **Show Child Tags** (`⌘→`) pushes the same list scoped to that tag's descendants (same rows, actions, filter, sort); it only appears on tags with children.
 - Loading: `useCachedPromise`. The list shows from cache instantly, refreshes in the background, and revalidates after every change.
 
 ### Edit Tag form (create, rename, reparent)
@@ -43,7 +44,7 @@ Personal use first. Build to Raycast Store conventions (`ray lint`, metadata, MI
 
 ### Delete
 - `confirmAlert` (destructive) with the count: "Delete 'Work'? It will be removed from 14 items."
-- If the tag has children, first move them to the deleted tag's parent (or top level), and say so in the alert ("2 child tags move up to Desk").
+- If the tag has children, **the whole subtree is deleted** (children first). The alert lists every child tag by path and counts the items that lose at least one of the tags, each item once. (Changed at the M4 checkpoint; it replaces the earlier "children move up" rule.)
 
 ### Merge
 - Action **Merge into…** pushes a searchable list of target tags (excluding the source and its descendants).
@@ -88,8 +89,9 @@ Each milestone marked ✋ changes the UI. Stop after it, ask for a look in `npm 
 - [x] Create (`⌘N`) and Edit (`⌘E`) with name + parent, validation (also rejects commas, since items store tags as a comma-joined string), revalidate after save.
 - [x] Merge core (`retag`, `mergeInto`) pulled forward from M5: move-to-top needs it.
 
-### M4: Delete ✋
-- [ ] Confirm with count; children move up; revalidate.
+### M4: Delete + child tags ✋
+- [x] Delete: confirm with count; deletes the whole subtree, listing child tags in the alert; revalidate.
+- [x] Child count accessory and Show Child Tags (`⌘→`).
 
 ### M5: Merge ✋
 - [ ] Merge into… target picker and confirmation (core logic landed in M3).

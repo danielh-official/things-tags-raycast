@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countUsage, descendantIds, filterRows, sortRows, withAncestors, type Tag } from "../extension/src/tags";
+import { countItemsWithAny, countUsage, descendantIds, itemTagLists, filterRows, sortRows, withAncestors, type Tag } from "../extension/src/tags";
 
 const tag = (id: string, name: string, parentId: string | null, count = 0, order = 0): Tag => ({
   id,
@@ -20,14 +20,21 @@ const tags = [
 const rows = withAncestors(tags);
 const names = (r: { name: string }[]) => r.map((x) => x.name);
 
-describe("countUsage", () => {
+describe("item counts", () => {
+  const items = itemTagLists([
+    { ids: ["1", "2"], tagNames: ["Work, Urgent", "Work"] },
+    { ids: ["1", "3"], tagNames: ["Work, Urgent", "Errands,Work"] }, // item 1 again (e.g. also in Logbook)
+    { ids: ["4"], tagNames: [""] },
+  ]);
+
   it("counts direct uses once per item, across collections", () => {
-    const counts = countUsage([
-      { ids: ["1", "2"], tagNames: ["Work, Urgent", "Work"] },
-      { ids: ["1", "3"], tagNames: ["Work, Urgent", "Errands,Work"] }, // item 1 again (e.g. also in Logbook)
-      { ids: ["4"], tagNames: [""] },
-    ]);
-    expect(Object.fromEntries(counts)).toEqual({ Work: 3, Urgent: 1, Errands: 1 });
+    expect(Object.fromEntries(countUsage(items))).toEqual({ Work: 3, Urgent: 1, Errands: 1 });
+  });
+
+  it("counts items carrying any of several tags once", () => {
+    expect(countItemsWithAny(items, new Set(["Work", "Urgent"]))).toBe(3);
+    expect(countItemsWithAny(items, new Set(["Urgent", "Errands"]))).toBe(2);
+    expect(countItemsWithAny(items, new Set(["Nope"]))).toBe(0);
   });
 });
 
@@ -35,6 +42,11 @@ describe("withAncestors", () => {
   it("builds the parent chain from the root down", () => {
     expect(rows.find((r) => r.id === "a")!.ancestors).toEqual(["Work", "Urgent"]);
     expect(rows.find((r) => r.id === "w")!.ancestors).toEqual([]);
+  });
+
+  it("counts direct children only", () => {
+    expect(rows.find((r) => r.id === "w")!.childCount).toBe(1);
+    expect(rows.find((r) => r.id === "a")!.childCount).toBe(0);
   });
 
   it("survives a cycle", () => {

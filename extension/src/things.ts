@@ -1,7 +1,7 @@
 import { runAppleScript } from "@raycast/utils";
-import { countUsage, type Tag } from "./tags";
+import { countUsage, itemTagLists, type Tag } from "./tags";
 
-type Snapshot = {
+type RawSnapshot = {
   tags: { ids: string[]; names: string[]; parentIds: (string | null)[] };
   items: { ids: string[]; tagNames: string[] }[];
 };
@@ -59,6 +59,12 @@ function mergeInto(srcId, dstId) {
   T.delete(src);
 }
 
+// Deletes the tag and all its descendants, deepest first.
+function deleteTree(id) {
+  for (const child of childIds(id)) deleteTree(child);
+  T.delete(T.tags.byId(id));
+}
+
 function makeTag(name, parentId) {
   T.tags.push(T.Tag({ name }));
   const id = T.tags.byName(name).id();
@@ -84,21 +90,26 @@ async function jxa<T>(body: string, args: unknown = null): Promise<T> {
   return JSON.parse(await runAppleScript(script, { language: "JavaScript", timeout: 60_000 }));
 }
 
-export async function fetchTags(): Promise<Tag[]> {
-  const { tags, items } = await jxa<Snapshot>(`
+export type Snapshot = { tags: Tag[]; items: string[][] };
+
+export async function fetchTags(): Promise<Snapshot> {
+  const raw = await jxa<RawSnapshot>(`
     return {
       tags: { ids: T.tags.id(), names: T.tags.name(), parentIds: T.tags.parentTag.id() },
       items: collections().map((c) => ({ ids: c.id(), tagNames: c.tagNames() })),
     };
   `);
+  const items = itemTagLists(raw.items);
   const counts = countUsage(items);
-  return tags.ids.map((id, order) => ({
+  const { ids, names, parentIds } = raw.tags;
+  const tags = ids.map((id, order) => ({
     id,
-    name: tags.names[order],
-    parentId: tags.parentIds[order] ?? null,
-    count: counts.get(tags.names[order]) ?? 0,
+    name: names[order],
+    parentId: parentIds[order] ?? null,
+    count: counts.get(names[order]) ?? 0,
     order,
   }));
+  return { tags, items };
 }
 
 export const createTag = (name: string, parentId: string | null) =>
@@ -116,3 +127,5 @@ export const updateTag = (id: string, name: string, parentId: string | null) =>
     `,
     { id, name, parentId },
   );
+
+export const deleteTagTree = (id: string) => jxa<void>(`deleteTree(args.id);`, { id });

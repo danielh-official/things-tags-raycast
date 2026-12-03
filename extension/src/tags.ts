@@ -1,5 +1,5 @@
 export type Tag = { id: string; name: string; parentId: string | null; count: number; order: number };
-export type TagRow = Tag & { ancestors: string[] };
+export type TagRow = Tag & { ancestors: string[]; childCount: number };
 export type Filter = "all" | "used" | "unused";
 export type Sort = "path" | "things" | "usage";
 
@@ -9,18 +9,28 @@ export const splitTagNames = (tagNames: string) =>
     .map((s) => s.trim())
     .filter(Boolean);
 
-// Counts direct uses per tag name. An item seen in several collections (e.g. a to-do in a list and the Logbook) counts once.
-export function countUsage(collections: { ids: string[]; tagNames: string[] }[]): Map<string, number> {
+// One tag list per item. An item seen in several collections (e.g. a to-do in a list and the Logbook) appears once.
+export function itemTagLists(collections: { ids: string[]; tagNames: string[] }[]): string[][] {
   const byItem = new Map<string, string>();
   for (const c of collections) c.ids.forEach((id, i) => byItem.set(id, c.tagNames[i] ?? ""));
+  return [...byItem.values()].map((tagNames) => [...new Set(splitTagNames(tagNames))]);
+}
+
+// Direct uses per tag name.
+export function countUsage(items: string[][]): Map<string, number> {
   const counts = new Map<string, number>();
-  for (const tagNames of byItem.values())
-    for (const name of new Set(splitTagNames(tagNames))) counts.set(name, (counts.get(name) ?? 0) + 1);
+  for (const names of items) for (const name of names) counts.set(name, (counts.get(name) ?? 0) + 1);
   return counts;
 }
 
+// Items carrying at least one of `names`, each counted once.
+export const countItemsWithAny = (items: string[][], names: Set<string>) =>
+  items.filter((tags) => tags.some((n) => names.has(n))).length;
+
 export function withAncestors(tags: Tag[]): TagRow[] {
   const byId = new Map(tags.map((t) => [t.id, t]));
+  const childCounts = new Map<string, number>();
+  for (const t of tags) if (t.parentId) childCounts.set(t.parentId, (childCounts.get(t.parentId) ?? 0) + 1);
   return tags.map((t) => {
     const ancestors: string[] = [];
     const seen = new Set([t.id]); // ponytail: guards against a cycle in bad data instead of looping forever
@@ -29,7 +39,7 @@ export function withAncestors(tags: Tag[]): TagRow[] {
       ancestors.unshift(p.name);
       p = p.parentId ? byId.get(p.parentId) : undefined;
     }
-    return { ...t, ancestors };
+    return { ...t, ancestors, childCount: childCounts.get(t.id) ?? 0 };
   });
 }
 

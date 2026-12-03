@@ -5,13 +5,23 @@ import { descendantIds, pathOf, sortRows, withAncestors, type Tag } from "./tags
 
 type Values = { name: string; parentId: string };
 
-export function TagForm({ tags, tag, onSaved }: { tags: Tag[]; tag?: Tag; onSaved: () => void }) {
+export function TagForm({
+  tags,
+  tag,
+  defaultParentId,
+  onSaved,
+}: {
+  tags: Tag[];
+  tag?: Tag;
+  defaultParentId?: string;
+  onSaved: () => void;
+}) {
   const { pop } = useNavigation();
   const excluded = tag ? new Set([tag.id, ...descendantIds(tags, tag.id)]) : new Set<string>();
   const parents = sortRows(withAncestors(tags), "path").filter((t) => !excluded.has(t.id));
 
   const { handleSubmit, itemProps } = useForm<Values>({
-    initialValues: { name: tag?.name ?? "", parentId: tag?.parentId ?? "" },
+    initialValues: { name: tag?.name ?? "", parentId: (tag ? tag.parentId : defaultParentId) ?? "" },
     validation: {
       name: (value) => {
         const name = value?.trim() ?? "";

@@ -1,8 +1,18 @@
-import { Action, ActionPanel, Icon, Keyboard, List, open } from "@raycast/api";
+import { Action, ActionPanel, Alert, confirmAlert, Icon, Keyboard, List, open, showToast, Toast } from "@raycast/api";
 import { showFailureToast, useCachedPromise, useCachedState } from "@raycast/utils";
 import { TagForm } from "./tag-form";
-import { fetchTags } from "./things";
-import { filterRows, sortRows, withAncestors, type Filter, type Sort } from "./tags";
+import { deleteTagTree, fetchTags } from "./things";
+import {
+  countItemsWithAny,
+  descendantIds,
+  filterRows,
+  pathOf,
+  sortRows,
+  withAncestors,
+  type Filter,
+  type Sort,
+  type TagRow,
+} from "./tags";
 
 const SORTS: { value: Sort; title: string }[] = [
   { value: "path", title: "Path" },
@@ -12,7 +22,15 @@ const SORTS: { value: Sort; title: string }[] = [
 
 const AUTOMATION_SETTINGS = "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation";
 
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
 export default function Command() {
+  return <TagList />;
+}
+
+// The whole list, or with `scopeId` only that tag's descendants (Show Child Tags).
+// Each instance fetches through the same cached promise, so a change in a pushed list shows up in the root one too.
+function TagList({ scopeId }: { scopeId?: string }) {
   const [filter, setFilter] = useCachedState<Filter>("filter", "all");
   const [sort, setSort] = useCachedState<Sort>("sort", "path");
   const { data, isLoading, revalidate } = useCachedPromise(fetchTags, [], {
@@ -24,21 +42,58 @@ export default function Command() {
     },
   });
 
-  const tags = data ?? [];
-  const rows = sortRows(filterRows(withAncestors(tags), filter), sort);
+  const tags = data?.tags ?? [];
+  const items = data?.items ?? [];
+  const all = withAncestors(tags);
+  const scope = scopeId ? all.find((t) => t.id === scopeId) : undefined;
+  const inScope = scopeId ? descendantIds(tags, scopeId) : undefined;
+  const rows = sortRows(
+    filterRows(
+      all.filter((r) => !inScope || inScope.has(r.id)),
+      filter,
+    ),
+    sort,
+  );
+
   const createAction = (
     <Action.Push
       title="Create Tag"
       icon={Icon.Plus}
       shortcut={Keyboard.Shortcut.Common.New}
-      target={<TagForm tags={tags} onSaved={revalidate} />}
+      target={<TagForm tags={tags} defaultParentId={scopeId} onSaved={revalidate} />}
     />
   );
+
+  async function remove(row: TagRow) {
+    const subtree = all.filter((t) => t.id === row.id || descendantIds(tags, row.id).has(t.id));
+    const affected = countItemsWithAny(items, new Set(subtree.map((t) => t.name)));
+    const others = subtree.filter((t) => t.id !== row.id).map((t) => pathOf(t).join(" > "));
+    const message = others.length
+      ? `Also deletes ${plural(others.length, "child tag")}:\n${others.join("\n")}\n\nThese tags will be removed from ${plural(affected, "item")}.`
+      : `It will be removed from ${plural(affected, "item")}.`;
+    const confirmed = await confirmAlert({
+      title: others.length ? `Delete "${row.name}" and its child tags?` : `Delete "${row.name}"?`,
+      message,
+      icon: Icon.Trash,
+      primaryAction: { title: "Delete", style: Alert.ActionStyle.Destructive },
+    });
+    if (!confirmed) return;
+    const toast = await showToast({ style: Toast.Style.Animated, title: "Deleting tag" });
+    try {
+      await deleteTagTree(row.id);
+      toast.style = Toast.Style.Success;
+      toast.title = `Deleted "${row.name}"`;
+    } catch (error) {
+      await showFailureToast(error, { title: "Couldn't delete tag" });
+    }
+    revalidate();
+  }
 
   return (
     <List
       isLoading={isLoading}
-      searchBarPlaceholder="Search tags"
+      navigationTitle={scope ? pathOf(scope).join(" > ") : undefined}
+      searchBarPlaceholder={scope ? `Search tags in ${scope.name}` : "Search tags"}
       searchBarAccessory={
         <List.Dropdown tooltip="Filter" value={filter} onChange={(v) => setFilter(v as Filter)}>
           <List.Dropdown.Item title="All" value="all" />
@@ -55,37 +110,61 @@ export default function Command() {
           title={row.name}
           subtitle={row.ancestors.join(" > ")}
           keywords={row.ancestors}
-          accessories={[{ text: String(row.count), tooltip: `Used by ${row.count} item${row.count === 1 ? "" : "s"}` }]}
+          accessories={[
+            ...(row.childCount ? [{ icon: Icon.Tag, text: plural(row.childCount, "tag"), tooltip: "Child tags" }] : []),
+            { text: String(row.count), tooltip: `Used by ${plural(row.count, "item")}` },
+          ]}
           actions={
             <ActionPanel>
-              <Action.Push
-                title="Edit Tag"
-                icon={Icon.Pencil}
-                shortcut={Keyboard.Shortcut.Common.Edit}
-                target={<TagForm tags={tags} tag={row} onSaved={revalidate} />}
-              />
-              <Action.Open title="Open in Things" target={`things:///show?id=${row.id}`} icon={Icon.AppWindow} />
-              {createAction}
-              <ActionPanel.Submenu
-                title="Sort by…"
-                icon={Icon.ArrowUp}
-                shortcut={{ modifiers: ["opt", "cmd"], key: "s" }}
-              >
-                {SORTS.map((s) => (
-                  <Action
-                    key={s.value}
-                    title={s.title}
-                    icon={s.value === sort ? Icon.Checkmark : Icon.Circle}
-                    onAction={() => setSort(s.value)}
+              <ActionPanel.Section>
+                <Action.Push
+                  title="Edit Tag"
+                  icon={Icon.Pencil}
+                  shortcut={Keyboard.Shortcut.Common.Edit}
+                  target={<TagForm tags={tags} tag={row} onSaved={revalidate} />}
+                />
+                <Action.Open title="Open in Things" target={`things:///show?id=${row.id}`} icon={Icon.AppWindow} />
+                {row.childCount > 0 && (
+                  <Action.Push
+                    title="Show Child Tags"
+                    icon={Icon.ChevronRight}
+                    shortcut={{ modifiers: ["cmd"], key: "arrowRight" }}
+                    target={<TagList scopeId={row.id} />}
                   />
-                ))}
-              </ActionPanel.Submenu>
-              <Action
-                title="Refresh"
-                icon={Icon.ArrowClockwise}
-                shortcut={Keyboard.Shortcut.Common.Refresh}
-                onAction={revalidate}
-              />
+                )}
+                {createAction}
+              </ActionPanel.Section>
+              <ActionPanel.Section>
+                <ActionPanel.Submenu
+                  title="Sort by…"
+                  icon={Icon.ArrowUp}
+                  shortcut={{ modifiers: ["opt", "cmd"], key: "s" }}
+                >
+                  {SORTS.map((s) => (
+                    <Action
+                      key={s.value}
+                      title={s.title}
+                      icon={s.value === sort ? Icon.Checkmark : Icon.Circle}
+                      onAction={() => setSort(s.value)}
+                    />
+                  ))}
+                </ActionPanel.Submenu>
+                <Action
+                  title="Refresh"
+                  icon={Icon.ArrowClockwise}
+                  shortcut={Keyboard.Shortcut.Common.Refresh}
+                  onAction={revalidate}
+                />
+              </ActionPanel.Section>
+              <ActionPanel.Section>
+                <Action
+                  title="Delete Tag"
+                  icon={Icon.Trash}
+                  style={Action.Style.Destructive}
+                  shortcut={Keyboard.Shortcut.Common.Remove}
+                  onAction={() => remove(row)}
+                />
+              </ActionPanel.Section>
             </ActionPanel>
           }
         />
