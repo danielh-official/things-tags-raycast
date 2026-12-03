@@ -42,8 +42,8 @@ function TagList({ scopeId }: { scopeId?: string }) {
   const scope = scopeId ? all.find((t) => t.id === scopeId) : undefined;
   const inScope = scopeId ? descendantIds(tags, scopeId) : undefined;
   const scoped = all.filter((r) => !inScope || inScope.has(r.id));
-  const rows = sortRows(filterRows(scoped, filter, via), sort);
-  const countFor = (f: Filter) => filterRows(scoped, f, via).length;
+  const rows = sortRows(filterRows(scoped, filter, via, scopeId ?? null), sort);
+  const countFor = (f: Filter) => filterRows(scoped, f, via, scopeId ?? null).length;
 
   async function remove(row: TagRow) {
     const subtree = all.filter((t) => t.id === row.id || descendantIds(tags, row.id).has(t.id));
@@ -78,8 +78,14 @@ function TagList({ scopeId }: { scopeId?: string }) {
       searchBarAccessory={
         <List.Dropdown tooltip="Filter" value={filter} onChange={(v) => setFilter(v as Filter)}>
           <List.Dropdown.Item title={`All (${countFor("all")})`} value="all" />
-          <List.Dropdown.Item title={`Used (${countFor("used")})`} value="used" />
-          <List.Dropdown.Item title={`Unused (${countFor("unused")})`} value="unused" />
+          <List.Dropdown.Section title="Usage">
+            <List.Dropdown.Item title={`Used (${countFor("used")})`} value="used" />
+            <List.Dropdown.Item title={`Unused (${countFor("unused")})`} value="unused" />
+          </List.Dropdown.Section>
+          <List.Dropdown.Section title="Structure">
+            <List.Dropdown.Item title={`Root Level (${countFor("root")})`} value="root" />
+            <List.Dropdown.Item title={`No Children (${countFor("leaf")})`} value="leaf" />
+          </List.Dropdown.Section>
         </List.Dropdown>
       }
     >

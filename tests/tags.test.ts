@@ -77,6 +77,13 @@ describe("filterRows", () => {
     expect(names(filterRows(rows, "unused", via))).toEqual(["Alpha"]);
     expect(filterRows(rows, "all", via)).toHaveLength(5);
   });
+
+  it("root level is relative to the list's root; no children means leaf tags", () => {
+    const via = new Map<string, number>();
+    expect(names(filterRows(rows, "root", via))).toEqual(["Work", "Desk"]);
+    expect(names(filterRows(rows, "root", via, "w"))).toEqual(["Urgent"]); // inside Show Child Tags for Work
+    expect(names(filterRows(rows, "leaf", via))).toEqual(["Errands", "Alpha"]);
+  });
 });
 
 describe("sortRows", () => {

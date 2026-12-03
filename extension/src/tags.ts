@@ -1,6 +1,6 @@
 export type Tag = { id: string; name: string; parentId: string | null; count: number; order: number };
 export type TagRow = Tag & { ancestors: string[]; childCount: number };
-export type Filter = "all" | "used" | "unused";
+export type Filter = "all" | "used" | "unused" | "root" | "leaf";
 // "path" is internal (the Edit form's parent list); the list offers name, things and usage.
 export type Sort = "name" | "path" | "things" | "usage";
 
@@ -75,10 +75,19 @@ export function descendantIds(tags: Tag[], id: string): Set<string> {
 export const pathOf = (row: TagRow) => [...row.ancestors, row.name];
 
 // A tag is used if it or any descendant tag is on an item. `via` comes from countViaDescendants.
-export function filterRows(rows: TagRow[], filter: Filter, via: Map<string, number>): TagRow[] {
+// "root" means the top of the list being shown: top-level tags, or in a Show Child Tags list
+// (`rootId`) that tag's direct children.
+export function filterRows(
+  rows: TagRow[],
+  filter: Filter,
+  via: Map<string, number>,
+  rootId: string | null = null,
+): TagRow[] {
   const used = (r: TagRow) => r.count > 0 || (via.get(r.id) ?? 0) > 0;
   if (filter === "used") return rows.filter(used);
   if (filter === "unused") return rows.filter((r) => !used(r));
+  if (filter === "root") return rows.filter((r) => r.parentId === rootId);
+  if (filter === "leaf") return rows.filter((r) => r.childCount === 0);
   return rows;
 }
 
