@@ -1,6 +1,6 @@
-# Plan: Manage Things Tags (Raycast extension)
+# Plan: Manage Tags in Things (Raycast extension)
 
-One Raycast command, **Manage Things Tags**, for listing, creating, renaming, reparenting, deleting and merging Things 3 tags, and finding unused ones.
+Extension **Manage Tags in Things**, one command, **View Tags**, for listing, creating, renaming, reparenting, deleting and merging Things 3 tags, and finding unused ones.
 
 Personal use first. Build to Raycast Store conventions (`ray lint`, metadata, MIT) so publishing later is icon + screenshots + PR.
 
@@ -65,7 +65,7 @@ Personal use first. Build to Raycast Store conventions (`ray lint`, metadata, MI
 ## Layout
 
 Mirrors `raycast-2do`:
-- `extension/`: the Raycast extension (`src/manage-things-tags.tsx`, `src/things.ts` for JXA calls, `src/tags.ts` for pure logic).
+- `extension/`: the Raycast extension (`src/view-tags.tsx`, `src/things.ts` for JXA calls, `src/tags.ts` for pure logic).
 - `tests/`: Vitest for the pure logic in `src/tags.ts` (paths, descendants, filters, sorts, tag-name string edits). No AppleScript tests.
 - Root `package.json` with pass-through scripts (`dev`, `build`, `lint`, `test`).
 

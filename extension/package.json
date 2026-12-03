@@ -1,7 +1,7 @@
 {
   "$schema": "https://www.raycast.com/schemas/extension.json",
   "name": "things-tags",
-  "title": "Things Tags",
+  "title": "Manage Tags in Things",
   "description": "List, create, rename, reparent, merge and delete Things 3 tags, and find unused ones.",
   "icon": "icon.png",
   "author": "danielhaven",
@@ -21,8 +21,8 @@
   ],
   "commands": [
     {
-      "name": "manage-things-tags",
-      "title": "Manage Things Tags",
+      "name": "view-tags",
+      "title": "View Tags",
       "description": "Browse, edit, merge and clean up Things tags.",
       "mode": "view"
     }
