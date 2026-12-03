@@ -1,4 +1,15 @@
-import { Action, ActionPanel, Alert, confirmAlert, Icon, Keyboard, List, showToast, Toast } from "@raycast/api";
+import {
+  Action,
+  ActionPanel,
+  Alert,
+  confirmAlert,
+  Icon,
+  Keyboard,
+  List,
+  showToast,
+  Toast,
+  useNavigation,
+} from "@raycast/api";
 import { showFailureToast, useCachedState } from "@raycast/utils";
 import { MergePicker } from "./merge-picker";
 import { TagForm } from "./tag-form";
@@ -34,6 +45,7 @@ function TagList({ scopeId }: { scopeId?: string }) {
   const [filter, setFilter] = useCachedState<Filter>("filter", "all");
   const [sort, setSort] = useCachedState<Sort>("sort", "name");
   const { data, isLoading, revalidate } = useTags();
+  const { pop } = useNavigation();
 
   const tags = data?.tags ?? [];
   const items = data?.items ?? [];
@@ -44,6 +56,16 @@ function TagList({ scopeId }: { scopeId?: string }) {
   const scoped = all.filter((r) => !inScope || inScope.has(r.id));
   const rows = sortRows(filterRows(scoped, filter, via, scopeId ?? null), sort);
   const countFor = (f: Filter) => filterRows(scoped, f, via, scopeId ?? null).length;
+
+  // Inside Show Child Tags: ⌘← mirrors ⌘→ and goes back to the list it was opened from (Esc does too).
+  const backAction = scope && (
+    <Action
+      title={scope.parentId ? "Back to Parent Tag" : "Back to All Tags"}
+      icon={Icon.ChevronLeft}
+      shortcut={{ modifiers: ["cmd"], key: "arrowLeft" }}
+      onAction={pop}
+    />
+  );
 
   async function remove(row: TagRow) {
     const subtree = all.filter((t) => t.id === row.id || descendantIds(tags, row.id).has(t.id));
@@ -89,7 +111,7 @@ function TagList({ scopeId }: { scopeId?: string }) {
         </List.Dropdown>
       }
     >
-      <List.EmptyView title="No tags" />
+      <List.EmptyView title="No tags" actions={backAction && <ActionPanel>{backAction}</ActionPanel>} />
       {rows.map((row) => (
         <List.Item
           key={row.id}
@@ -138,6 +160,7 @@ function TagList({ scopeId }: { scopeId?: string }) {
                     target={<TagList scopeId={row.id} />}
                   />
                 )}
+                {backAction}
               </ActionPanel.Section>
               <ActionPanel.Section>
                 <ActionPanel.Submenu
