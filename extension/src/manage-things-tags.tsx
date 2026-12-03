@@ -112,7 +112,11 @@ function TagList({ scopeId }: { scopeId?: string }) {
           keywords={row.ancestors}
           accessories={[
             ...(row.childCount ? [{ icon: Icon.Tag, text: plural(row.childCount, "tag"), tooltip: "Child tags" }] : []),
-            { text: String(row.count), tooltip: `Used by ${plural(row.count, "item")}` },
+            {
+              icon: Icon.CheckCircle,
+              text: plural(row.count, "item"),
+              tooltip: `Used by ${plural(row.count, "item")}`,
+            },
           ]}
           actions={
             <ActionPanel>

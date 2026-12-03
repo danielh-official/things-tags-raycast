@@ -24,11 +24,11 @@ Personal use first. Build to Raycast Store conventions (`ray lint`, metadata, MI
 ### Counts ("used")
 - A tag's count = items whose `tag names` contains that tag directly (descendants don't count). Scan open to-dos, projects, Logbook, Trash and areas, deduplicated by id.
 - **Unused** = count 0 everywhere, Logbook and Trash included. Deleting an unused tag loses nothing.
-- Each row shows the total count as an accessory. No open/done split.
+- Each row shows the total as an accessory (`14 items`). No open/done split.
 
 ### List UI
 - One flat, searchable `List`.
-- Row: title = tag name; `subtitle` = parent chain (`Desk > Work`), empty for top-level tags; accessory = count.
+- Row: title = tag name; `subtitle` = parent chain (`Desk > Work`), empty for top-level tags; accessory = item count with a to-do check-circle icon (`✓ 14 items`).
 - `keywords` include the ancestor names, so searching "Work" finds its children.
 - Search-bar dropdown filter: **All / Used / Unused** (default All).
 - **Sort by…** submenu (`⌥⌘S`; `⌘⇧S` is Raycast's common Duplicate shortcut): **Name** (default, alphabetical by the tag's own name, ignoring parents; ties by full path), **Things order**, **Usage** (count, descending; ties by name). The Edit form's Parent list stays in full-path order. Remembered with `useCachedState`.
