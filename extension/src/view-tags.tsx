@@ -13,7 +13,7 @@ import {
 import { showFailureToast, useCachedState } from "@raycast/utils";
 import { MergePicker } from "./merge-picker";
 import { TagForm } from "./tag-form";
-import { useTags } from "./use-tags";
+import { openAutomationSettings, READ_ERROR_HINT, READ_ERROR_TITLE, useTags } from "./use-tags";
 import { deleteTagTree } from "./things";
 import {
   countItemsWithAny,
@@ -28,6 +28,14 @@ import {
   type Sort,
   type TagRow,
 } from "./tags";
+
+const FILTER_TITLES: Record<Filter, string> = {
+  all: "All",
+  used: "Used",
+  unused: "Unused",
+  root: "Root Level",
+  leaf: "No Children",
+};
 
 const SORTS: { value: Sort; title: string }[] = [
   { value: "name", title: "Name" },
@@ -44,7 +52,7 @@ export default function Command() {
 function TagList({ scopeId }: { scopeId?: string }) {
   const [filter, setFilter] = useCachedState<Filter>("filter", "all");
   const [sort, setSort] = useCachedState<Sort>("sort", "name");
-  const { data, isLoading, revalidate } = useTags();
+  const { data, isLoading, error, revalidate } = useTags();
   const { pop } = useNavigation();
 
   const tags = data?.tags ?? [];
@@ -99,19 +107,44 @@ function TagList({ scopeId }: { scopeId?: string }) {
       searchBarPlaceholder={scope ? `Search tags in ${scope.name}` : "Search tags"}
       searchBarAccessory={
         <List.Dropdown tooltip="Filter" value={filter} onChange={(v) => setFilter(v as Filter)}>
-          <List.Dropdown.Item title={`All (${countFor("all")})`} value="all" />
+          <List.Dropdown.Item title={`${FILTER_TITLES.all} (${countFor("all")})`} value="all" />
           <List.Dropdown.Section title="Usage">
-            <List.Dropdown.Item title={`Used (${countFor("used")})`} value="used" />
-            <List.Dropdown.Item title={`Unused (${countFor("unused")})`} value="unused" />
+            <List.Dropdown.Item title={`${FILTER_TITLES.used} (${countFor("used")})`} value="used" />
+            <List.Dropdown.Item title={`${FILTER_TITLES.unused} (${countFor("unused")})`} value="unused" />
           </List.Dropdown.Section>
           <List.Dropdown.Section title="Structure">
-            <List.Dropdown.Item title={`Root Level (${countFor("root")})`} value="root" />
-            <List.Dropdown.Item title={`No Children (${countFor("leaf")})`} value="leaf" />
+            <List.Dropdown.Item title={`${FILTER_TITLES.root} (${countFor("root")})`} value="root" />
+            <List.Dropdown.Item title={`${FILTER_TITLES.leaf} (${countFor("leaf")})`} value="leaf" />
           </List.Dropdown.Section>
         </List.Dropdown>
       }
     >
-      <List.EmptyView title="No tags" actions={backAction && <ActionPanel>{backAction}</ActionPanel>} />
+      {error ? (
+        <List.EmptyView
+          icon={Icon.Warning}
+          title={READ_ERROR_TITLE}
+          description={READ_ERROR_HINT}
+          actions={
+            <ActionPanel>
+              <Action title="Open Automation Settings" icon={Icon.Gear} onAction={openAutomationSettings} />
+              <Action title="Try Again" icon={Icon.ArrowClockwise} onAction={revalidate} />
+            </ActionPanel>
+          }
+        />
+      ) : (
+        <List.EmptyView
+          icon={Icon.Tag}
+          title={tags.length ? "No matching tags" : "No tags in Things"}
+          description={
+            tags.length && filter !== "all"
+              ? `The ${FILTER_TITLES[filter]} filter is on.`
+              : tags.length
+                ? undefined
+                : "Create one with the Create Tag command."
+          }
+          actions={backAction && <ActionPanel>{backAction}</ActionPanel>}
+        />
+      )}
       {rows.map((row) => (
         <List.Item
           key={row.id}

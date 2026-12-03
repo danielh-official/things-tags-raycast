@@ -50,7 +50,7 @@ export function TagForm({
   return (
     <Form
       isLoading={isLoading}
-      navigationTitle={tag ? `Edit ${tag.name}` : "Create Tag"}
+      navigationTitle={tag ? `Edit ${tag.name}` : undefined}
       actions={
         <ActionPanel>
           <Action.SubmitForm title={tag ? "Save Tag" : "Create Tag"} onSubmit={handleSubmit} />
