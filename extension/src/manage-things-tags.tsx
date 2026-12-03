@@ -58,13 +58,13 @@ export default function Command() {
           accessories={[{ text: String(row.count), tooltip: `Used by ${row.count} item${row.count === 1 ? "" : "s"}` }]}
           actions={
             <ActionPanel>
-              <Action.Open title="Open in Things" target={`things:///show?id=${row.id}`} icon={Icon.AppWindow} />
               <Action.Push
                 title="Edit Tag"
                 icon={Icon.Pencil}
                 shortcut={Keyboard.Shortcut.Common.Edit}
                 target={<TagForm tags={tags} tag={row} onSaved={revalidate} />}
               />
+              <Action.Open title="Open in Things" target={`things:///show?id=${row.id}`} icon={Icon.AppWindow} />
               {createAction}
               <ActionPanel.Submenu
                 title="Sort by…"
