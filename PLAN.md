@@ -33,7 +33,7 @@ Personal use first. Build to Raycast Store conventions (`ray lint`, metadata, MI
 - Search-bar dropdown filter: **All / Used / Unused** (default All).
 - **Sort by…** submenu (`⌥⌘S`; `⌘⇧S` is Raycast's common Duplicate shortcut): **Name** (default, alphabetical by the tag's own name, ignoring parents; ties by full path), **Things order**, **Usage** (count, descending; ties by name). The Edit form's Parent list stays in full-path order. Remembered with `useCachedState`.
 - ↵ edits the tag (Edit Tag form); ⌘↵ opens it in Things (`things:///show?id=<tagId>`; fall back to `show?query=<name>` if Things doesn't accept tag ids). No in-extension browse view. Known caveat with `query`: a project or area with the same name may open instead.
-- Child tags: a second accessory shows the direct child count (`3 tags`) on tags that have children. **Show Child Tags** (`⌘→`) pushes the same list scoped to that tag's descendants (same rows, actions, filter, sort); it only appears on tags with children.
+- Child tags: a second accessory shows the direct child count (`3 child tags`) on tags that have children. **Show Child Tags** (`⌘→`) pushes the same list scoped to that tag's descendants (same rows, actions, filter, sort); it only appears on tags with children.
 - Loading: `useCachedPromise`. The list shows from cache instantly, refreshes in the background, and revalidates after every change.
 
 ### Edit Tag form (create, rename, reparent)

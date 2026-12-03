@@ -111,7 +111,9 @@ function TagList({ scopeId }: { scopeId?: string }) {
           subtitle={row.ancestors.join(" > ")}
           keywords={row.ancestors}
           accessories={[
-            ...(row.childCount ? [{ icon: Icon.Tag, text: plural(row.childCount, "tag"), tooltip: "Child tags" }] : []),
+            ...(row.childCount
+              ? [{ icon: Icon.Tag, text: plural(row.childCount, "child tag"), tooltip: "Child tags" }]
+              : []),
             {
               icon: Icon.CheckCircle,
               text: plural(row.count, "item"),
