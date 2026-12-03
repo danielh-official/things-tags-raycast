@@ -23,7 +23,7 @@ Personal use first. Build to Raycast Store conventions (`ray lint`, metadata, MI
 
 ### Counts ("used")
 - A tag's count = items whose `tag names` contains that tag directly (descendants don't count). Scan open to-dos, projects, Logbook, Trash and areas, deduplicated by id.
-- **Unused** = count 0 everywhere, Logbook and Trash included. Deleting an unused tag loses nothing.
+- **Unused** = neither the tag nor any descendant tag is on an item, anywhere (Logbook and Trash included). A parent whose children have items counts as used. Deleting an unused tag (with its subtree) loses nothing.
 - Each row shows the total as an accessory (`14 items`). No open/done split.
 
 ### List UI
@@ -33,7 +33,7 @@ Personal use first. Build to Raycast Store conventions (`ray lint`, metadata, MI
 - Search-bar dropdown filter: **All / Used / Unused** (default All).
 - **Sort by…** submenu (`⌥⌘S`; `⌘⇧S` is Raycast's common Duplicate shortcut): **Name** (default, alphabetical by the tag's own name, ignoring parents; ties by full path), **Things order**, **Usage** (count, descending; ties by name). The Edit form's Parent list stays in full-path order. Remembered with `useCachedState`.
 - ↵ edits the tag (Edit Tag form); ⌘↵ opens it in Things (`things:///show?id=<tagId>`; fall back to `show?query=<name>` if Things doesn't accept tag ids). No in-extension browse view. Known caveat with `query`: a project or area with the same name may open instead.
-- Child tags: tags with children show three accessories: `🏷 2 child tags`, `✓ 0 direct items`, `✓ 10 items via child tags`. "Via" counts items carrying any descendant tag (any depth), each once; an item that also has the tag itself counts in both. Tags without children keep the single `✓ N items`. Filters and Usage sort use the direct count. **Show Child Tags** (`⌘→`) pushes the same list scoped to that tag's descendants (same rows, actions, filter, sort); it only appears on tags with children.
+- Child tags: tags with children show three accessories: `🏷 2 child tags`, `✓ 0 direct items`, `✓ 10 items via child tags`. "Via" counts items carrying any descendant tag (any depth), each once; an item that also has the tag itself counts in both. Tags without children keep the single `✓ N items`. The Used/Unused filter counts both direct and via-child items; Usage sort uses the direct count. **Show Child Tags** (`⌘→`) pushes the same list scoped to that tag's descendants (same rows, actions, filter, sort); it only appears on tags with children.
 - Loading: `useCachedPromise`. The list shows from cache instantly, refreshes in the background, and revalidates after every change.
 
 ### Edit Tag form (create, rename, reparent)

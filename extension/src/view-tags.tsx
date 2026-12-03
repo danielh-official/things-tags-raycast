@@ -49,13 +49,8 @@ function TagList({ scopeId }: { scopeId?: string }) {
   const via = countViaDescendants(tags, items);
   const scope = scopeId ? all.find((t) => t.id === scopeId) : undefined;
   const inScope = scopeId ? descendantIds(tags, scopeId) : undefined;
-  const rows = sortRows(
-    filterRows(
-      all.filter((r) => !inScope || inScope.has(r.id)),
-      filter,
-    ),
-    sort,
-  );
+  const scoped = all.filter((r) => !inScope || inScope.has(r.id));
+  const rows = sortRows(filterRows(scoped, filter, via), sort);
 
   const createAction = (
     <Action.Push

@@ -71,10 +71,11 @@ describe("descendantIds", () => {
 });
 
 describe("filterRows", () => {
-  it("splits used and unused", () => {
-    expect(names(filterRows(rows, "used"))).toEqual(["Work", "Urgent", "Errands"]);
-    expect(names(filterRows(rows, "unused"))).toEqual(["Desk", "Alpha"]);
-    expect(filterRows(rows, "all")).toHaveLength(5);
+  it("counts a tag as used when only its children have items", () => {
+    const via = new Map([["d", 1]]); // Desk: no direct items, Errands has one
+    expect(names(filterRows(rows, "used", via))).toEqual(["Work", "Desk", "Urgent", "Errands"]);
+    expect(names(filterRows(rows, "unused", via))).toEqual(["Alpha"]);
+    expect(filterRows(rows, "all", via)).toHaveLength(5);
   });
 });
 

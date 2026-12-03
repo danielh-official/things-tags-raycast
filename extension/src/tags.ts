@@ -74,9 +74,11 @@ export function descendantIds(tags: Tag[], id: string): Set<string> {
 
 export const pathOf = (row: TagRow) => [...row.ancestors, row.name];
 
-export function filterRows(rows: TagRow[], filter: Filter): TagRow[] {
-  if (filter === "used") return rows.filter((r) => r.count > 0);
-  if (filter === "unused") return rows.filter((r) => r.count === 0);
+// A tag is used if it or any descendant tag is on an item. `via` comes from countViaDescendants.
+export function filterRows(rows: TagRow[], filter: Filter, via: Map<string, number>): TagRow[] {
+  const used = (r: TagRow) => r.count > 0 || (via.get(r.id) ?? 0) > 0;
+  if (filter === "used") return rows.filter(used);
+  if (filter === "unused") return rows.filter((r) => !used(r));
   return rows;
 }
 
