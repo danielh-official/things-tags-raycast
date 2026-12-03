@@ -129,3 +129,6 @@ export const updateTag = (id: string, name: string, parentId: string | null) =>
   );
 
 export const deleteTagTree = (id: string) => jxa<void>(`deleteTree(args.id);`, { id });
+
+export const mergeTag = (sourceId: string, targetId: string) =>
+  jxa<void>(`mergeInto(args.sourceId, args.targetId);`, { sourceId, targetId });

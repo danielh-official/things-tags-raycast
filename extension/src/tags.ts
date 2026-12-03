@@ -4,6 +4,8 @@ export type Filter = "all" | "used" | "unused";
 // "path" is internal (the Edit form's parent list); the list offers name, things and usage.
 export type Sort = "name" | "path" | "things" | "usage";
 
+export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
 export const splitTagNames = (tagNames: string) =>
   tagNames
     .split(",")

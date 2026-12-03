@@ -1,5 +1,6 @@
 import { Action, ActionPanel, Alert, confirmAlert, Icon, Keyboard, List, open, showToast, Toast } from "@raycast/api";
 import { showFailureToast, useCachedPromise, useCachedState } from "@raycast/utils";
+import { MergePicker } from "./merge-picker";
 import { TagForm } from "./tag-form";
 import { deleteTagTree, fetchTags } from "./things";
 import {
@@ -7,6 +8,7 @@ import {
   descendantIds,
   filterRows,
   pathOf,
+  plural,
   sortRows,
   withAncestors,
   type Filter,
@@ -21,8 +23,6 @@ const SORTS: { value: Sort; title: string }[] = [
 ];
 
 const AUTOMATION_SETTINGS = "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation";
-
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export default function Command() {
   return <TagList />;
@@ -161,6 +161,12 @@ function TagList({ scopeId }: { scopeId?: string }) {
                 />
               </ActionPanel.Section>
               <ActionPanel.Section>
+                <Action.Push
+                  title="Merge into…"
+                  icon={Icon.Shuffle}
+                  shortcut={{ modifiers: ["cmd", "shift"], key: "m" }}
+                  target={<MergePicker source={row} tags={tags} onMerged={revalidate} />}
+                />
                 <Action
                   title="Delete Tag"
                   icon={Icon.Trash}

@@ -47,7 +47,7 @@ Personal use first. Build to Raycast Store conventions (`ray lint`, metadata, MI
 - If the tag has children, **the whole subtree is deleted** (children first). The alert lists every child tag by path and counts the items that lose at least one of the tags, each item once. (Changed at the M4 checkpoint; it replaces the earlier "children move up" rule.)
 
 ### Merge
-- Action **Merge into…** pushes a searchable list of target tags (excluding the source and its descendants).
+- Action **Merge Into…** (`⇧⌘M`) pushes a searchable list of target tags, sorted by name (excluding the source and its descendants).
 - Confirmation: "Retag 14 items, move 2 child tags under Work, delete Clients?"
 - Steps: add the target to every item that has the source (to-dos, projects, Logbook, Trash, areas) and remove the source from them; reparent the source's children under the target; delete the source.
 - No duplicate auto-detection. Search shows near-duplicates side by side.
@@ -94,7 +94,7 @@ Each milestone marked ✋ changes the UI. Stop after it, ask for a look in `npm 
 - [x] Child count accessory and Show Child Tags (`⌘→`).
 
 ### M5: Merge ✋
-- [ ] Merge into… target picker and confirmation (core logic landed in M3).
+- [x] Merge Into… (`⇧⌘M`) target picker and confirmation (core logic landed in M3).
 
 ### M6: Store readiness (when decided)
 - [ ] Icon, screenshots in `metadata/`, README, CHANGELOG, `ray lint` clean, PR to `raycast/extensions`.
