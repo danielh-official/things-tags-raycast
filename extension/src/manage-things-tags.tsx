@@ -15,7 +15,7 @@ import {
 } from "./tags";
 
 const SORTS: { value: Sort; title: string }[] = [
-  { value: "path", title: "Path" },
+  { value: "name", title: "Name" },
   { value: "things", title: "Things Order" },
   { value: "usage", title: "Usage" },
 ];
@@ -32,7 +32,7 @@ export default function Command() {
 // Each instance fetches through the same cached promise, so a change in a pushed list shows up in the root one too.
 function TagList({ scopeId }: { scopeId?: string }) {
   const [filter, setFilter] = useCachedState<Filter>("filter", "all");
-  const [sort, setSort] = useCachedState<Sort>("sort", "path");
+  const [sort, setSort] = useCachedState<Sort>("sort", "name");
   const { data, isLoading, revalidate } = useCachedPromise(fetchTags, [], {
     onError: (error) => {
       showFailureToast(error, {

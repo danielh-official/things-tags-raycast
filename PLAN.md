@@ -31,7 +31,7 @@ Personal use first. Build to Raycast Store conventions (`ray lint`, metadata, MI
 - Row: title = tag name; `subtitle` = parent chain (`Desk > Work`), empty for top-level tags; accessory = count.
 - `keywords` include the ancestor names, so searching "Work" finds its children.
 - Search-bar dropdown filter: **All / Used / Unused** (default All).
-- **Sort by…** submenu (`⌥⌘S`; `⌘⇧S` is Raycast's common Duplicate shortcut): **Path** (default, alphabetical by full chain, so families cluster), **Things order**, **Usage** (count, descending). Remembered with `useCachedState`.
+- **Sort by…** submenu (`⌥⌘S`; `⌘⇧S` is Raycast's common Duplicate shortcut): **Name** (default, alphabetical by the tag's own name, ignoring parents; ties by full path), **Things order**, **Usage** (count, descending; ties by name). The Edit form's Parent list stays in full-path order. Remembered with `useCachedState`.
 - ↵ edits the tag (Edit Tag form); ⌘↵ opens it in Things (`things:///show?id=<tagId>`; fall back to `show?query=<name>` if Things doesn't accept tag ids). No in-extension browse view. Known caveat with `query`: a project or area with the same name may open instead.
 - Child tags: a second accessory shows the direct child count (`3 tags`) on tags that have children. **Show Child Tags** (`⌘→`) pushes the same list scoped to that tag's descendants (same rows, actions, filter, sort); it only appears on tags with children.
 - Loading: `useCachedPromise`. The list shows from cache instantly, refreshes in the background, and revalidates after every change.

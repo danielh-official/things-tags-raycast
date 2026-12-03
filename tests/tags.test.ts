@@ -71,13 +71,16 @@ describe("filterRows", () => {
 });
 
 describe("sortRows", () => {
-  it("path: families cluster, parent before children", () => {
+  it("name: the tag's own name, regardless of parents", () => {
+    expect(names(sortRows(rows, "name"))).toEqual(["Alpha", "Desk", "Errands", "Urgent", "Work"]);
+  });
+  it("path (form parent list): families cluster, parent before children", () => {
     expect(names(sortRows(rows, "path"))).toEqual(["Desk", "Errands", "Work", "Urgent", "Alpha"]);
   });
   it("things: original order", () => {
     expect(names(sortRows(rows, "things"))).toEqual(["Work", "Desk", "Urgent", "Errands", "Alpha"]);
   });
-  it("usage: count desc, ties by path", () => {
-    expect(names(sortRows(rows, "usage"))).toEqual(["Urgent", "Work", "Errands", "Desk", "Alpha"]);
+  it("usage: count desc, ties by name", () => {
+    expect(names(sortRows(rows, "usage"))).toEqual(["Urgent", "Work", "Errands", "Alpha", "Desk"]);
   });
 });

@@ -1,7 +1,8 @@
 export type Tag = { id: string; name: string; parentId: string | null; count: number; order: number };
 export type TagRow = Tag & { ancestors: string[]; childCount: number };
 export type Filter = "all" | "used" | "unused";
-export type Sort = "path" | "things" | "usage";
+// "path" is internal (the Edit form's parent list); the list offers name, things and usage.
+export type Sort = "name" | "path" | "things" | "usage";
 
 export const splitTagNames = (tagNames: string) =>
   tagNames
@@ -77,8 +78,10 @@ function comparePaths(a: string[], b: string[]): number {
 
 export function sortRows(rows: TagRow[], sort: Sort): TagRow[] {
   const byPath = (a: TagRow, b: TagRow) => comparePaths(pathOf(a), pathOf(b));
+  const byName = (a: TagRow, b: TagRow) => collator.compare(a.name, b.name) || byPath(a, b);
   const sorted = [...rows];
   if (sort === "things") return sorted.sort((a, b) => a.order - b.order);
-  if (sort === "usage") return sorted.sort((a, b) => b.count - a.count || byPath(a, b));
-  return sorted.sort(byPath);
+  if (sort === "usage") return sorted.sort((a, b) => b.count - a.count || byName(a, b));
+  if (sort === "path") return sorted.sort(byPath);
+  return sorted.sort(byName); // also catches a stale cached "path" from before Name existed
 }
