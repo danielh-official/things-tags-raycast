@@ -1,6 +1,6 @@
 # Plan: Manage Things Tags (Raycast extension)
 
-One Raycast command, **Manage Tags** (subtitle **Things**, so "Manage Things Tags" still finds it in root search), for listing, creating, renaming, reparenting, deleting and merging Things 3 tags, and finding unused ones.
+One Raycast command, **Manage Things Tags**, for listing, creating, renaming, reparenting, deleting and merging Things 3 tags, and finding unused ones.
 
 Personal use first. Build to Raycast Store conventions (`ray lint`, metadata, MIT) so publishing later is icon + screenshots + PR.
 

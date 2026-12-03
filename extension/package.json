@@ -22,8 +22,7 @@
   "commands": [
     {
       "name": "manage-things-tags",
-      "title": "Manage Tags",
-      "subtitle": "Things",
+      "title": "Manage Things Tags",
       "description": "Browse, edit, merge and clean up Things tags.",
       "mode": "view"
     }
