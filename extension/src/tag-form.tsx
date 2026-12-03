@@ -8,20 +8,20 @@ type Values = { name: string; parentId: string };
 export function TagForm({
   tags,
   tag,
-  defaultParentId,
+  isLoading,
   onSaved,
 }: {
   tags: Tag[];
   tag?: Tag;
-  defaultParentId?: string;
-  onSaved: () => void;
+  isLoading?: boolean;
+  onSaved: (name: string) => void;
 }) {
   const { pop } = useNavigation();
   const excluded = tag ? new Set([tag.id, ...descendantIds(tags, tag.id)]) : new Set<string>();
   const parents = sortRows(withAncestors(tags), "path").filter((t) => !excluded.has(t.id));
 
   const { handleSubmit, itemProps } = useForm<Values>({
-    initialValues: { name: tag?.name ?? "", parentId: (tag ? tag.parentId : defaultParentId) ?? "" },
+    initialValues: { name: tag?.name ?? "", parentId: tag?.parentId ?? "" },
     validation: {
       name: (value) => {
         const name = value?.trim() ?? "";
@@ -39,8 +39,8 @@ export function TagForm({
         else await createTag(name.trim(), parentId || null);
         toast.style = Toast.Style.Success;
         toast.title = tag ? "Tag saved" : "Tag created";
-        onSaved();
-        pop();
+        onSaved(name.trim());
+        if (tag) pop(); // Edit is pushed from the list; Create is its own command
       } catch (error) {
         await showFailureToast(error, { title: tag ? "Couldn't save tag" : "Couldn't create tag" });
       }
@@ -49,6 +49,7 @@ export function TagForm({
 
   return (
     <Form
+      isLoading={isLoading}
       navigationTitle={tag ? `Edit ${tag.name}` : "Create Tag"}
       actions={
         <ActionPanel>

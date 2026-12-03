@@ -1,8 +1,9 @@
-import { Action, ActionPanel, Alert, confirmAlert, Icon, Keyboard, List, open, showToast, Toast } from "@raycast/api";
-import { showFailureToast, useCachedPromise, useCachedState } from "@raycast/utils";
+import { Action, ActionPanel, Alert, confirmAlert, Icon, Keyboard, List, showToast, Toast } from "@raycast/api";
+import { showFailureToast, useCachedState } from "@raycast/utils";
 import { MergePicker } from "./merge-picker";
 import { TagForm } from "./tag-form";
-import { deleteTagTree, fetchTags } from "./things";
+import { useTags } from "./use-tags";
+import { deleteTagTree } from "./things";
 import {
   countItemsWithAny,
   countViaDescendants,
@@ -23,25 +24,16 @@ const SORTS: { value: Sort; title: string }[] = [
   { value: "usage", title: "Usage" },
 ];
 
-const AUTOMATION_SETTINGS = "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation";
-
 export default function Command() {
   return <TagList />;
 }
 
 // The whole list, or with `scopeId` only that tag's descendants (Show Child Tags).
-// Each instance fetches through the same cached promise, so a change in a pushed list shows up in the root one too.
+// Each instance fetches through useTags (one shared cache), so a change in a pushed list shows up in the root one too.
 function TagList({ scopeId }: { scopeId?: string }) {
   const [filter, setFilter] = useCachedState<Filter>("filter", "all");
   const [sort, setSort] = useCachedState<Sort>("sort", "name");
-  const { data, isLoading, revalidate } = useCachedPromise(fetchTags, [], {
-    onError: (error) => {
-      showFailureToast(error, {
-        title: "Couldn't read Things tags",
-        primaryAction: { title: "Open Automation Settings", onAction: () => open(AUTOMATION_SETTINGS) },
-      });
-    },
-  });
+  const { data, isLoading, revalidate } = useTags();
 
   const tags = data?.tags ?? [];
   const items = data?.items ?? [];
@@ -52,15 +44,6 @@ function TagList({ scopeId }: { scopeId?: string }) {
   const scoped = all.filter((r) => !inScope || inScope.has(r.id));
   const rows = sortRows(filterRows(scoped, filter, via), sort);
   const countFor = (f: Filter) => filterRows(scoped, f, via).length;
-
-  const createAction = (
-    <Action.Push
-      title="Create Tag"
-      icon={Icon.Plus}
-      shortcut={Keyboard.Shortcut.Common.New}
-      target={<TagForm tags={tags} defaultParentId={scopeId} onSaved={revalidate} />}
-    />
-  );
 
   async function remove(row: TagRow) {
     const subtree = all.filter((t) => t.id === row.id || descendantIds(tags, row.id).has(t.id));
@@ -100,7 +83,7 @@ function TagList({ scopeId }: { scopeId?: string }) {
         </List.Dropdown>
       }
     >
-      <List.EmptyView title="No tags" actions={<ActionPanel>{createAction}</ActionPanel>} />
+      <List.EmptyView title="No tags" />
       {rows.map((row) => (
         <List.Item
           key={row.id}
@@ -149,7 +132,6 @@ function TagList({ scopeId }: { scopeId?: string }) {
                     target={<TagList scopeId={row.id} />}
                   />
                 )}
-                {createAction}
               </ActionPanel.Section>
               <ActionPanel.Section>
                 <ActionPanel.Submenu

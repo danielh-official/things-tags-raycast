@@ -1,6 +1,6 @@
 # Plan: Manage Tags in Things (Raycast extension)
 
-Extension **Manage Tags in Things**, one command, **View Tags**, for listing, creating, renaming, reparenting, deleting and merging Things 3 tags, and finding unused ones.
+Extension **Manage Tags in Things**, with two commands, **View Tags** and **Create Tag**, for listing, creating, renaming, reparenting, deleting and merging Things 3 tags, and finding unused ones.
 
 Personal use first. Build to Raycast Store conventions (`ray lint`, metadata, MIT) so publishing later is icon + screenshots + PR.
 
@@ -38,7 +38,7 @@ Personal use first. Build to Raycast Store conventions (`ray lint`, metadata, MI
 
 ### Edit Tag form (create, rename, reparent)
 - One form: **Name** + **Parent** dropdown (`None` + every tag except itself and its descendants).
-- `⌘N` opens it empty (Create); `⌘E` opens it filled in (Edit).
+- **Create Tag** is its own command (the form, empty); after saving it closes Raycast with a "Created tag" HUD. In View Tags, `⌘E` opens the form filled in (Edit). There is no create action inside View Tags.
 - Validation: name not empty; no other tag with the same name (case-insensitive); parent can't make a cycle (already prevented by the dropdown).
 - Parent → None on a tag that has a parent uses the rebuild above.
 
@@ -86,7 +86,7 @@ Each milestone marked ✋ changes the UI. Stop after it, ask for a look in `npm 
 - [x] Failure toast with the Automation settings action.
 
 ### M3: Edit Tag form ✋
-- [x] Create (`⌘N`) and Edit (`⌘E`) with name + parent, validation (also rejects commas, since items store tags as a comma-joined string), revalidate after save.
+- [x] Create (now the Create Tag command) and Edit (`⌘E`) with name + parent, validation (also rejects commas, since items store tags as a comma-joined string), revalidate after save.
 - [x] Merge core (`retag`, `mergeInto`) pulled forward from M5: move-to-top needs it.
 
 ### M4: Delete + child tags ✋

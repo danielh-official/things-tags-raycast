@@ -25,6 +25,12 @@
       "title": "View Tags",
       "description": "Browse, edit, merge and clean up Things tags.",
       "mode": "view"
+    },
+    {
+      "name": "create-tag",
+      "title": "Create Tag",
+      "description": "Create a Things tag, optionally under a parent tag.",
+      "mode": "view"
     }
   ],
   "scripts": {
