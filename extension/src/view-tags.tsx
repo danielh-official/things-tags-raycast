@@ -51,6 +51,7 @@ function TagList({ scopeId }: { scopeId?: string }) {
   const inScope = scopeId ? descendantIds(tags, scopeId) : undefined;
   const scoped = all.filter((r) => !inScope || inScope.has(r.id));
   const rows = sortRows(filterRows(scoped, filter, via), sort);
+  const countFor = (f: Filter) => filterRows(scoped, f, via).length;
 
   const createAction = (
     <Action.Push
@@ -93,9 +94,9 @@ function TagList({ scopeId }: { scopeId?: string }) {
       searchBarPlaceholder={scope ? `Search tags in ${scope.name}` : "Search tags"}
       searchBarAccessory={
         <List.Dropdown tooltip="Filter" value={filter} onChange={(v) => setFilter(v as Filter)}>
-          <List.Dropdown.Item title="All" value="all" />
-          <List.Dropdown.Item title="Used" value="used" />
-          <List.Dropdown.Item title="Unused" value="unused" />
+          <List.Dropdown.Item title={`All (${countFor("all")})`} value="all" />
+          <List.Dropdown.Item title={`Used (${countFor("used")})`} value="used" />
+          <List.Dropdown.Item title={`Unused (${countFor("unused")})`} value="unused" />
         </List.Dropdown>
       }
     >

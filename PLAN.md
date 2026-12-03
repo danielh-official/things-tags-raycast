@@ -30,7 +30,7 @@ Personal use first. Build to Raycast Store conventions (`ray lint`, metadata, MI
 - One flat, searchable `List`.
 - Row: title = tag name; `subtitle` = parent chain (`Desk > Work`), empty for top-level tags; accessory = item count with a to-do check-circle icon (`✓ 14 items`).
 - `keywords` include the ancestor names, so searching "Work" finds its children.
-- Search-bar dropdown filter: **All / Used / Unused** (default All).
+- Search-bar dropdown filter: **All / Used / Unused** (default All), each with its tag count, e.g. `Unused (2)`. In a Show Child Tags list the counts cover that tag's descendants only.
 - **Sort by…** submenu (`⌥⌘S`; `⌘⇧S` is Raycast's common Duplicate shortcut): **Name** (default, alphabetical by the tag's own name, ignoring parents; ties by full path), **Things order**, **Usage** (count, descending; ties by name). The Edit form's Parent list stays in full-path order. Remembered with `useCachedState`.
 - ↵ edits the tag (Edit Tag form); ⌘↵ opens it in Things (`things:///show?id=<tagId>`; fall back to `show?query=<name>` if Things doesn't accept tag ids). No in-extension browse view. Known caveat with `query`: a project or area with the same name may open instead.
 - Child tags: tags with children show three accessories: `🏷 2 child tags`, `✓ 0 direct items`, `✓ 10 items via child tags`. "Via" counts items carrying any descendant tag (any depth), each once; an item that also has the tag itself counts in both. Tags without children keep the single `✓ N items`. The Used/Unused filter counts both direct and via-child items; Usage sort uses the direct count. **Show Child Tags** (`⌘→`) pushes the same list scoped to that tag's descendants (same rows, actions, filter, sort); it only appears on tags with children.
