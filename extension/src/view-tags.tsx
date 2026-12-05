@@ -75,6 +75,13 @@ function TagList({ scopeId }: { scopeId?: string }) {
       onAction={pop}
     />
   );
+  const createChildAction = scope && (
+    <Action.Push
+      title="Create Child Tag"
+      icon={Icon.Plus}
+      target={<TagForm tags={tags} parentId={scope.id} popOnSave onSaved={revalidate} />}
+    />
+  );
 
   async function remove(row: TagRow) {
     const subtree = all.filter((t) => t.id === row.id || descendantIds(tags, row.id).has(t.id));
@@ -143,7 +150,14 @@ function TagList({ scopeId }: { scopeId?: string }) {
                 ? undefined
                 : "Create one with the Create Tag command."
           }
-          actions={backAction && <ActionPanel>{backAction}</ActionPanel>}
+          actions={
+            (createChildAction || backAction) && (
+              <ActionPanel>
+                {createChildAction}
+                {backAction}
+              </ActionPanel>
+            )
+          }
         />
       )}
       {rows.map((row) => (
@@ -179,6 +193,7 @@ function TagList({ scopeId }: { scopeId?: string }) {
           actions={
             <ActionPanel>
               <ActionPanel.Section>
+                {createChildAction}
                 <Action.Push
                   title="Edit Tag"
                   icon={Icon.Pencil}
