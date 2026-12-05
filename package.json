@@ -5,6 +5,7 @@
     "dev": "cd extension && npm install && npm run dev",
     "lint": "cd extension && npm install && npm run lint",
     "fix-lint": "cd extension && npm install && npm run fix-lint",
-    "test": "cd tests && npm install && npm run test"
+    "test": "cd tests && npm install && npm run test",
+    "publish": "cd extension && npm install && npm run publish"
   }
 }
