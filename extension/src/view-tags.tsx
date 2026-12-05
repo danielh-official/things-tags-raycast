@@ -67,15 +67,15 @@ function TagList({ scopeId }: { scopeId?: string }) {
   const countFor = (f: Filter) => filterRows(scoped, f, via, scopeId ?? null).length;
 
   // Inside Show Child Tags: ⌘← mirrors ⌘→ and goes back to the list it was opened from (Esc does too).
-  const backAction = scope && (
+  const backAction = scopeId && (
     <Action
-      title={scope.parentId ? "Back to Parent Tag" : "Back to All Tags"}
+      title={!scope ? "Back" : scope.parentId ? "Back to Parent Tag" : "Back to All Tags"}
       icon={Icon.ChevronLeft}
       shortcut={{ modifiers: ["cmd"], key: "arrowLeft" }}
       onAction={pop}
     />
   );
-  const createAction = (
+  const createAction = (!scopeId || scope) && (
     <Action.Push
       title={scope ? "Create Child Tag" : "Create Tag"}
       icon={Icon.Plus}
@@ -148,7 +148,9 @@ function TagList({ scopeId }: { scopeId?: string }) {
               ? `The ${FILTER_TITLES[filter]} filter is on.`
               : tags.length
                 ? undefined
-                : "Create one here."
+                : createAction
+                  ? "Create one here."
+                  : undefined
           }
           actions={
             <ActionPanel>
@@ -191,7 +193,6 @@ function TagList({ scopeId }: { scopeId?: string }) {
           actions={
             <ActionPanel>
               <ActionPanel.Section>
-                {createAction}
                 <Action.Push
                   title="Edit Tag"
                   icon={Icon.Pencil}
@@ -199,6 +200,7 @@ function TagList({ scopeId }: { scopeId?: string }) {
                   target={<TagForm tags={tags} tag={row} onSaved={revalidate} />}
                 />
                 <Action.Open title="Open in Things" target={`things:///show?id=${row.id}`} icon={Icon.AppWindow} />
+                {createAction}
                 {row.childCount > 0 && (
                   <Action.Push
                     title="Show Child Tags"
