@@ -17,6 +17,7 @@ Lists every tag with its parent chain (`Desk > Work`).
 - **Filter:** All, Used, Unused, Root Level or No Children. A tag counts as used when it or any of its child tags is on an item.
 - **Sort by…** (⌥⌘S): Name, Things Order or Usage.
 - **Show Child Tags** (⌘→) opens the list for a tag's child tags; ⌘← or Esc goes back.
+- **Create Tag** adds a top-level tag from the main list.
 - **Create Child Tag** adds a tag directly under the tag whose child view is open.
 - **Edit Tag** (↵) renames a tag or moves it under another parent.
 - **Open in Things** (⌘↵) shows the tag in Things.

@@ -75,11 +75,11 @@ function TagList({ scopeId }: { scopeId?: string }) {
       onAction={pop}
     />
   );
-  const createChildAction = scope && (
+  const createAction = (
     <Action.Push
-      title="Create Child Tag"
+      title={scope ? "Create Child Tag" : "Create Tag"}
       icon={Icon.Plus}
-      target={<TagForm tags={tags} parentId={scope.id} popOnSave onSaved={revalidate} />}
+      target={<TagForm tags={tags} parentId={scope?.id} popOnSave onSaved={revalidate} />}
     />
   );
 
@@ -148,15 +148,13 @@ function TagList({ scopeId }: { scopeId?: string }) {
               ? `The ${FILTER_TITLES[filter]} filter is on.`
               : tags.length
                 ? undefined
-                : "Create one with the Create Tag command."
+                : "Create one here."
           }
           actions={
-            (createChildAction || backAction) && (
-              <ActionPanel>
-                {createChildAction}
-                {backAction}
-              </ActionPanel>
-            )
+            <ActionPanel>
+              {createAction}
+              {backAction}
+            </ActionPanel>
           }
         />
       )}
@@ -193,7 +191,7 @@ function TagList({ scopeId }: { scopeId?: string }) {
           actions={
             <ActionPanel>
               <ActionPanel.Section>
-                {createChildAction}
+                {createAction}
                 <Action.Push
                   title="Edit Tag"
                   icon={Icon.Pencil}
