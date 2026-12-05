@@ -11,6 +11,7 @@ import {
   useNavigation,
 } from "@raycast/api";
 import { showFailureToast, useCachedState } from "@raycast/utils";
+import { useMemo } from "react";
 import { MergePicker } from "./merge-picker";
 import { TagForm } from "./tag-form";
 import { openAutomationSettings, READ_ERROR_HINT, READ_ERROR_TITLE, useTags } from "./use-tags";
@@ -58,7 +59,7 @@ function TagList({ scopeId }: { scopeId?: string }) {
   const tags = data?.tags ?? [];
   const items = data?.items ?? [];
   const all = withAncestors(tags);
-  const via = countViaDescendants(tags, items);
+  const via = useMemo(() => countViaDescendants(data?.tags ?? [], data?.items ?? []), [data?.tags, data?.items]);
   const scope = scopeId ? all.find((t) => t.id === scopeId) : undefined;
   const inScope = scopeId ? descendantIds(tags, scopeId) : undefined;
   const scoped = all.filter((r) => !inScope || inScope.has(r.id));
