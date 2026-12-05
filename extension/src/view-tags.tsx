@@ -15,7 +15,7 @@ import { useMemo } from "react";
 import { MergePicker } from "./merge-picker";
 import { TagForm } from "./tag-form";
 import { openAutomationSettings, READ_ERROR_HINT, READ_ERROR_TITLE, useTags } from "./use-tags";
-import { deleteTagTree } from "./things";
+import { deleteTagTree, fetchTags } from "./things";
 import {
   countItemsWithAny,
   countViaDescendants,
@@ -57,7 +57,6 @@ function TagList({ scopeId }: { scopeId?: string }) {
   const { pop } = useNavigation();
 
   const tags = data?.tags ?? [];
-  const items = data?.items ?? [];
   const all = withAncestors(tags);
   const via = useMemo(() => countViaDescendants(data?.tags ?? [], data?.items ?? []), [data?.tags, data?.items]);
   const scope = scopeId ? all.find((t) => t.id === scopeId) : undefined;
@@ -84,8 +83,19 @@ function TagList({ scopeId }: { scopeId?: string }) {
   );
 
   async function remove(row: TagRow) {
-    const subtree = all.filter((t) => t.id === row.id || descendantIds(tags, row.id).has(t.id));
-    const affected = countItemsWithAny(items, new Set(subtree.map((t) => t.name)));
+    // Re-read first: the list may predate a child just created, and Things deletes the live subtree.
+    let fresh;
+    try {
+      fresh = await fetchTags();
+    } catch (error) {
+      await showFailureToast(error, { title: READ_ERROR_TITLE });
+      return; // Don't confirm from stale data.
+    }
+    const subtree = withAncestors(fresh.tags).filter(
+      (t) => t.id === row.id || descendantIds(fresh.tags, row.id).has(t.id),
+    );
+    if (!subtree.length) return revalidate(); // Deleted elsewhere since the list loaded.
+    const affected = countItemsWithAny(fresh.items, new Set(subtree.map((t) => t.name)));
     const others = subtree.filter((t) => t.id !== row.id).map((t) => pathOf(t).join(" > "));
     const message = others.length
       ? `Also deletes ${plural(others.length, "child tag")}:\n${others.join("\n")}\n\nThese tags will be removed from ${plural(affected, "item")}.`
