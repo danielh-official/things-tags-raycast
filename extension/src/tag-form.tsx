@@ -8,11 +8,15 @@ type Values = { name: string; parentId: string };
 export function TagForm({
   tags,
   tag,
+  parentId,
+  popOnSave,
   isLoading,
   onSaved,
 }: {
   tags: Tag[];
   tag?: Tag;
+  parentId?: string;
+  popOnSave?: boolean;
   isLoading?: boolean;
   onSaved: (name: string) => void;
 }) {
@@ -21,7 +25,7 @@ export function TagForm({
   const parents = sortRows(withAncestors(tags), "path").filter((t) => !excluded.has(t.id));
 
   const { handleSubmit, itemProps } = useForm<Values>({
-    initialValues: { name: tag?.name ?? "", parentId: tag?.parentId ?? "" },
+    initialValues: { name: tag?.name ?? "", parentId: tag?.parentId ?? parentId ?? "" },
     validation: {
       name: (value) => {
         const name = value?.trim() ?? "";
@@ -40,7 +44,7 @@ export function TagForm({
         toast.style = Toast.Style.Success;
         toast.title = tag ? "Tag saved" : "Tag created";
         onSaved(name.trim());
-        if (tag) pop(); // Edit is pushed from the list; Create is its own command
+        if (tag || popOnSave) pop(); // The standalone Create command stays open for another tag.
       } catch (error) {
         await showFailureToast(error, { title: tag ? "Couldn't save tag" : "Couldn't create tag" });
       }
