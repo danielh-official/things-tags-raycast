@@ -201,14 +201,12 @@ function TagList({ scopeId }: { scopeId?: string }) {
                 />
                 <Action.Open title="Open in Things" target={`things:///show?id=${row.id}`} icon={Icon.AppWindow} />
                 {createAction}
-                {row.childCount > 0 && (
-                  <Action.Push
-                    title="Show Child Tags"
-                    icon={Icon.ChevronRight}
-                    shortcut={{ modifiers: ["cmd"], key: "arrowRight" }}
-                    target={<TagList scopeId={row.id} />}
-                  />
-                )}
+                <Action.Push
+                  title="Show Child Tags"
+                  icon={Icon.ChevronRight}
+                  shortcut={{ modifiers: ["cmd"], key: "arrowRight" }}
+                  target={<TagList scopeId={row.id} />}
+                />
                 {backAction}
               </ActionPanel.Section>
               <ActionPanel.Section>
