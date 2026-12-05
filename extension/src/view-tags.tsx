@@ -15,7 +15,7 @@ import { useMemo } from "react";
 import { MergePicker } from "./merge-picker";
 import { TagForm } from "./tag-form";
 import { openAutomationSettings, READ_ERROR_HINT, READ_ERROR_TITLE, useTags } from "./use-tags";
-import { deleteTagTree } from "./things";
+import { deleteTagTree, fetchTags } from "./things";
 import {
   countItemsWithAny,
   countViaDescendants,
@@ -57,7 +57,6 @@ function TagList({ scopeId }: { scopeId?: string }) {
   const { pop } = useNavigation();
 
   const tags = data?.tags ?? [];
-  const items = data?.items ?? [];
   const all = withAncestors(tags);
   const via = useMemo(() => countViaDescendants(data?.tags ?? [], data?.items ?? []), [data?.tags, data?.items]);
   const scope = scopeId ? all.find((t) => t.id === scopeId) : undefined;
@@ -67,18 +66,36 @@ function TagList({ scopeId }: { scopeId?: string }) {
   const countFor = (f: Filter) => filterRows(scoped, f, via, scopeId ?? null).length;
 
   // Inside Show Child Tags: ⌘← mirrors ⌘→ and goes back to the list it was opened from (Esc does too).
-  const backAction = scope && (
+  const backAction = scopeId && (
     <Action
-      title={scope.parentId ? "Back to Parent Tag" : "Back to All Tags"}
+      title={!scope ? "Back" : scope.parentId ? "Back to Parent Tag" : "Back to All Tags"}
       icon={Icon.ChevronLeft}
       shortcut={{ modifiers: ["cmd"], key: "arrowLeft" }}
       onAction={pop}
     />
   );
+  const createAction = (!scopeId || scope) && (
+    <Action.Push
+      title={scope ? "Create Child Tag" : "Create Tag"}
+      icon={Icon.Plus}
+      target={<TagForm tags={tags} parentId={scope?.id} popOnSave onSaved={revalidate} />}
+    />
+  );
 
   async function remove(row: TagRow) {
-    const subtree = all.filter((t) => t.id === row.id || descendantIds(tags, row.id).has(t.id));
-    const affected = countItemsWithAny(items, new Set(subtree.map((t) => t.name)));
+    // Re-read first: the list may predate a child just created, and Things deletes the live subtree.
+    let fresh;
+    try {
+      fresh = await fetchTags();
+    } catch (error) {
+      await showFailureToast(error, { title: READ_ERROR_TITLE });
+      return; // Don't confirm from stale data.
+    }
+    const subtree = withAncestors(fresh.tags).filter(
+      (t) => t.id === row.id || descendantIds(fresh.tags, row.id).has(t.id),
+    );
+    if (!subtree.length) return revalidate(); // Deleted elsewhere since the list loaded.
+    const affected = countItemsWithAny(fresh.items, new Set(subtree.map((t) => t.name)));
     const others = subtree.filter((t) => t.id !== row.id).map((t) => pathOf(t).join(" > "));
     const message = others.length
       ? `Also deletes ${plural(others.length, "child tag")}:\n${others.join("\n")}\n\nThese tags will be removed from ${plural(affected, "item")}.`
@@ -141,9 +158,16 @@ function TagList({ scopeId }: { scopeId?: string }) {
               ? `The ${FILTER_TITLES[filter]} filter is on.`
               : tags.length
                 ? undefined
-                : "Create one with the Create Tag command."
+                : createAction
+                  ? "Create one here."
+                  : undefined
           }
-          actions={backAction && <ActionPanel>{backAction}</ActionPanel>}
+          actions={
+            <ActionPanel>
+              {createAction}
+              {backAction}
+            </ActionPanel>
+          }
         />
       )}
       {rows.map((row) => (
@@ -186,14 +210,13 @@ function TagList({ scopeId }: { scopeId?: string }) {
                   target={<TagForm tags={tags} tag={row} onSaved={revalidate} />}
                 />
                 <Action.Open title="Open in Things" target={`things:///show?id=${row.id}`} icon={Icon.AppWindow} />
-                {row.childCount > 0 && (
-                  <Action.Push
-                    title="Show Child Tags"
-                    icon={Icon.ChevronRight}
-                    shortcut={{ modifiers: ["cmd"], key: "arrowRight" }}
-                    target={<TagList scopeId={row.id} />}
-                  />
-                )}
+                {createAction}
+                <Action.Push
+                  title="Show Child Tags"
+                  icon={Icon.ChevronRight}
+                  shortcut={{ modifiers: ["cmd"], key: "arrowRight" }}
+                  target={<TagList scopeId={row.id} />}
+                />
                 {backAction}
               </ActionPanel.Section>
               <ActionPanel.Section>
