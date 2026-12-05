@@ -1,7 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { countItemsWithAny, countUsage, countViaDescendants, descendantIds, itemTagLists, filterRows, sortRows, withAncestors, type Tag } from "../extension/src/tags";
+import {
+  countItemsWithAny,
+  countUsage,
+  countViaDescendants,
+  descendantIds,
+  itemTagLists,
+  filterRows,
+  sortRows,
+  withAncestors,
+  type Tag,
+} from "../extension/src/tags";
 
-const tag = (id: string, name: string, parentId: string | null, count = 0, order = 0): Tag => ({
+const tag = (
+  id: string,
+  name: string,
+  parentId: string | null,
+  count = 0,
+  order = 0,
+): Tag => ({
   id,
   name,
   parentId,
@@ -28,7 +44,11 @@ describe("item counts", () => {
   ]);
 
   it("counts direct uses once per item, across collections", () => {
-    expect(Object.fromEntries(countUsage(items))).toEqual({ Work: 3, Urgent: 1, Errands: 1 });
+    expect(Object.fromEntries(countUsage(items))).toEqual({
+      Work: 3,
+      Urgent: 1,
+      Errands: 1,
+    });
   });
 
   it("counts items carrying any of several tags once", () => {
@@ -40,7 +60,13 @@ describe("item counts", () => {
 
 describe("countViaDescendants", () => {
   it("counts items carrying any descendant tag once, only for tags with children", () => {
-    const items = [["Urgent"], ["Urgent", "Alpha"], ["Work", "Alpha"], ["Errands"], ["Work"]];
+    const items = [
+      ["Urgent"],
+      ["Urgent", "Alpha"],
+      ["Work", "Alpha"],
+      ["Errands"],
+      ["Work"],
+    ];
     const via = countViaDescendants(tags, items);
     expect(Object.fromEntries(via)).toEqual({ w: 3, u: 2, d: 1 });
   });
@@ -48,7 +74,10 @@ describe("countViaDescendants", () => {
 
 describe("withAncestors", () => {
   it("builds the parent chain from the root down", () => {
-    expect(rows.find((r) => r.id === "a")!.ancestors).toEqual(["Work", "Urgent"]);
+    expect(rows.find((r) => r.id === "a")!.ancestors).toEqual([
+      "Work",
+      "Urgent",
+    ]);
     expect(rows.find((r) => r.id === "w")!.ancestors).toEqual([]);
   });
 
@@ -73,7 +102,12 @@ describe("descendantIds", () => {
 describe("filterRows", () => {
   it("counts a tag as used when only its children have items", () => {
     const via = new Map([["d", 1]]); // Desk: no direct items, Errands has one
-    expect(names(filterRows(rows, "used", via))).toEqual(["Work", "Desk", "Urgent", "Errands"]);
+    expect(names(filterRows(rows, "used", via))).toEqual([
+      "Work",
+      "Desk",
+      "Urgent",
+      "Errands",
+    ]);
     expect(names(filterRows(rows, "unused", via))).toEqual(["Alpha"]);
     expect(filterRows(rows, "all", via)).toHaveLength(5);
   });
@@ -88,15 +122,43 @@ describe("filterRows", () => {
 
 describe("sortRows", () => {
   it("name: the tag's own name, regardless of parents", () => {
-    expect(names(sortRows(rows, "name"))).toEqual(["Alpha", "Desk", "Errands", "Urgent", "Work"]);
+    expect(names(sortRows(rows, "name"))).toEqual([
+      "Alpha",
+      "Desk",
+      "Errands",
+      "Urgent",
+      "Work",
+    ]);
   });
   it("path (form parent list): families cluster, parent before children", () => {
-    expect(names(sortRows(rows, "path"))).toEqual(["Desk", "Errands", "Work", "Urgent", "Alpha"]);
+    expect(names(sortRows(rows, "path"))).toEqual([
+      "Desk",
+      "Errands",
+      "Work",
+      "Urgent",
+      "Alpha",
+    ]);
   });
   it("things: original order", () => {
-    expect(names(sortRows(rows, "things"))).toEqual(["Work", "Desk", "Urgent", "Errands", "Alpha"]);
+    expect(names(sortRows(rows, "things"))).toEqual([
+      "Work",
+      "Desk",
+      "Urgent",
+      "Errands",
+      "Alpha",
+    ]);
   });
-  it("usage: count desc, ties by name", () => {
-    expect(names(sortRows(rows, "usage"))).toEqual(["Urgent", "Work", "Errands", "Alpha", "Desk"]);
+  it("usage: direct and descendant counts desc, ties by name", () => {
+    const via = new Map([
+      ["w", 6],
+      ["d", 10],
+    ]);
+    expect(names(sortRows(rows, "usage", via))).toEqual([
+      "Work",
+      "Desk",
+      "Urgent",
+      "Errands",
+      "Alpha",
+    ]);
   });
 });

@@ -63,7 +63,7 @@ function TagList({ scopeId }: { scopeId?: string }) {
   const scope = scopeId ? all.find((t) => t.id === scopeId) : undefined;
   const inScope = scopeId ? descendantIds(tags, scopeId) : undefined;
   const scoped = all.filter((r) => !inScope || inScope.has(r.id));
-  const rows = sortRows(filterRows(scoped, filter, via, scopeId ?? null), sort);
+  const rows = sortRows(filterRows(scoped, filter, via, scopeId ?? null), sort, via);
   const countFor = (f: Filter) => filterRows(scoped, f, via, scopeId ?? null).length;
 
   // Inside Show Child Tags: ⌘← mirrors ⌘→ and goes back to the list it was opened from (Esc does too).
